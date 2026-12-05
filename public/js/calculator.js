@@ -1583,7 +1583,26 @@ function showDecisionPanel(calculationData = {}) {
       gananciaDia: Math.round(_gananciaDia),
       minDailyProfit: _vp.minDailyProfit,
       diasInvertidos: _diasInvertidos
-    }
+    },
+    // Para "Comparar ofertas": lo que muestra el panel de esta carga
+    compare: (() => {
+      const _ss = (window._userStateStats || {})[destinationState];
+      const _exp = _expDia || (Number(totalMiles) > 0 ? calculateTotalExpenses(totalMiles, _tollsCarga, window._lastLoadRoute) : null);
+      return {
+        origin: document.getElementById('origin')?.value || origin || '',
+        destination: document.getElementById('dest-1-input')?.value || document.getElementById('destination')?.value || destination || '',
+        totalExpenses: Math.max(0, totalCharge - netProfit),
+        horas: _horasSueldo,
+        dias: _metaDiaActiva ? _diasSueldo : _diasInvertidos,
+        gananciaDia: _gananciaDia,
+        gananciaHora: _gananciaHora,
+        metaDia: _metaDiaActiva ? dailyProfitGoal() : 0,
+        frenteMeta: _metaDiaActiva ? netProfit - _payShare : null,
+        destinoVsProm: (_ss && _ss.loads >= 2 && _ss.avgRPM > 0) ? (actualRPM - _ss.avgRPM) / _ss.avgRPM * 100 : null,
+        destinoDificil: !!userTrapInfo(destinationState, _cpm),
+        fixedMode: _exp ? _exp.fixedMode : 'mile'
+      };
+    })()
   };
 
   // F2: comparar solo en cuentas de prueba; apagado por defecto y sin UI/Firebase.
