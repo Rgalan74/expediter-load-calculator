@@ -741,79 +741,138 @@ RESPONSE FORMAT:
     // ============================================================
     //  PARSER DE LOAD BOARD — detecta texto pegado y llena calculadora
     // ============================================================
+    // Lee el texto pegado de una oferta (load board, correo, mensaje de la red).
+    // Devuelve { origin, destination, miles, deadhead, rate, rpm } o null si no
+    // parece una carga. Reglas (2026-12-05):
+    //  - El deadhead se separa ANTES de elegir las millas cargadas.
+    //  - Millas: "781 mi", "781mi", "781 miles", "781 millas", "Loaded miles: 781".
+    //  - Pago: primero el que tiene etiqueta (rate, pay, total, tarifa, pago...);
+    //    si no, el primer $ que no sea seguro/valor de la carga/peso.
+    //  - "$2.00/mi" es tarifa por milla; con millas se calcula el pago.
+    //  - Ruta en una línea ("Dallas, TX - Memphis, TN") o en líneas con etiqueta
+    //    ("Pickup: Dallas, TX" / "Delivery: Memphis, TN").
     function parseLoadBoardText(text) {
-        const t = text.trim();
+        const t = String(text || '').replace(/\r/g, '').trim();
+        if (t.length < 15) return null;
 
-        // Mínimo de longitud — mensajes cortos nunca son load boards
-        if (t.length < 20) return null;
+        const num = s => parseFloat(String(s).replace(/,/g, ''));
+        const lines = t.split('\n');
+        // Texto de la misma línea antes/después de una posición
+        const lineBefore = idx => { const s = t.lastIndexOf('\n', idx - 1); return t.slice(s + 1, idx); };
+        const lineAfter = idx => { const e = t.indexOf('\n', idx); return t.slice(idx, e === -1 ? t.length : e); };
 
-        // ── 1. DETECTAR PRECIO ───────────────────────────────────────
-        // Formatos: $975, $1,200, $1200.50, 975 usd, 975 dlls
-        let rate = 0;
-        const ratePatterns = [
-            /\$\s*([\d,]+(?:\.\d+)?)/,                        // $1,200 o $975.50
-            /\b([\d,]+(?:\.\d+)?)\s*(?:usd|dlls?|dollars?)/i // 1200 usd
-        ];
-        for (const p of ratePatterns) {
-            const m = t.match(p);
-            if (m) { rate = parseFloat(m[1].replace(/,/g, '')); break; }
-        }
-
-        // ── 2. DETECTAR MILLAS ───────────────────────────────────────
-        // Formatos: 820mi, 820 miles, 820 m (standalone), 820miles
-        let miles = 0;
-        const milesPatterns = [
-            /\b([\d,]+)\s*miles?\b/i,      // 820 miles, 820mi
-            /\b([\d,]{3,4})\s*m\b/i        // 820 m (mínimo 3 dígitos para evitar "am")
-        ];
-        for (const p of milesPatterns) {
-            const m = t.match(p);
-            if (m) { miles = parseInt(m[1].replace(/,/g, '')); break; }
-        }
-
-        // Requiere al menos precio O millas para continuar
-        if (rate === 0 && miles === 0) return null;
-
-        // ── 3. DETECTAR RUTA (origen → destino) ─────────────────────
-        // Soporta: "City, ST - City, ST", "City ST to City ST",
-        //          "City ST → City ST", "City ST | City ST"
-        let origin = '', destination = '';
-        // Estado = 2 mayúsculas seguidas de límite de palabra (sin flag /i, para no
-        // cortar "Atlanta" en "Atla"). Separadores: - – — → -> > | to
-        const CITY_ST = "([A-Za-z][A-Za-z.' -]*?,?\\s+[A-Z]{2})\\b";
-        const routeRe = new RegExp(CITY_ST + "\\s*(?:->|→|–|—|-|\\||>|\\b[Tt][Oo]\\b)\\s*" + CITY_ST);
-        const m = t.match(routeRe);
-        if (m) {
-            const limpiar = s => s.replace(/^(?:pick\s*up|pickup|pu|from|origin|load|carga|desde|de)\s*:?\s+/i, '').trim();
-            origin      = limpiar(m[1]);
-            destination = limpiar(m[2]);
-        }
-
-        // ── 4. DETECTAR RPM EXPLÍCITO ────────────────────────────────
-        // Formatos: 1.20/mi, 1.20 rpm, 1.20 per mile
+        // ── 1. TARIFA POR MILLA EXPLÍCITA ────────────────────────────
         let rpm = 0;
-        const rpmMatch = t.match(/\b(\d+\.\d+)\s*(?:rpm|\/mi|per\s*mi(?:le)?)/i);
-        if (rpmMatch) {
-            rpm = parseFloat(rpmMatch[1]);
-        } else if (miles > 0 && rate > 0) {
-            rpm = parseFloat((rate / miles).toFixed(3));
+        const rpmM = t.match(/\$?\s*(\d{1,2}(?:\.\d{1,3})?)\s*(?:\/\s*mi(?:le)?\b|per\s+mi(?:le)?\b|rpm\b|por\s+milla)/i);
+        if (rpmM && num(rpmM[1]) > 0 && num(rpmM[1]) < 20) rpm = num(rpmM[1]);
+
+        // ── 2. MILLAS: deadhead y cargadas por separado ───────────────
+        const DH_WORD = /(?:\bdh|\bd\/h|deadhead|dead\s*head|\bempty|vac[ií]as?|vac[ií]o)\b[^0-9\n]{0,12}$/i;
+        const DH_AFTER = /^\s*(?:mi(?:les?)?|millas?)?\.?\s*(?:away|out\b|from\s+(?:you|truck|pick)|to\s+pick|de\s+distancia|dh\b|deadhead|empty|vac[ií]as?)/i;
+        const LOADED_WORD = /(?:loaded|trip|total|distance|distancia|cargadas?|recorrido)\b[^0-9\n]{0,12}$/i;
+        const found = [];
+        const addMiles = (value, idx, endIdx) => {
+            const v = Math.round(num(value));
+            if (!(v > 0)) return;
+            const before = lineBefore(idx), after = lineAfter(endIdx);
+            const dh = DH_WORD.test(before) || DH_AFTER.test(after);
+            const labeled = !dh && LOADED_WORD.test(before);
+            found.push({ v, idx, dh, labeled });
+        };
+        // "781 mi" / "781mi" / "781 miles" / "781 millas" (no "$2.00/mi")
+        for (const m of t.matchAll(/(^|[^\d.$\/,])(\d{1,3}(?:,\d{3})+|\d+)\s*(?:mi(?:les?)?|millas?)\b/gi)) {
+            const start = m.index + m[1].length;
+            addMiles(m[2], start, start + m[0].length - m[1].length);
+        }
+        // "Loaded miles: 781" / "Miles: 781" / "Millas: 781"
+        for (const m of t.matchAll(/(?:miles?|millas?|mileage|distance|distancia)\s*[:=\-]\s*(\d{1,3}(?:,\d{3})+|\d+)\b/gi)) {
+            const i = m.index + m[0].length - m[1].length;
+            if (!found.some(f => f.idx === i)) addMiles(m[1], m.index, m.index + m[0].length);
+        }
+        // "DH 45" / "Deadhead: 45" sin unidad
+        for (const m of t.matchAll(/(?:\bdh|\bd\/h|deadhead|dead\s*head|\bempty)\s*[:=\-]?\s*(\d{1,4})\b(?!\s*(?:mi|millas?))/gi)) {
+            found.push({ v: parseInt(m[1], 10), idx: m.index, dh: true, labeled: false });
+        }
+        const dhList = found.filter(f => f.dh);
+        const loadedList = found.filter(f => !f.dh && f.v >= 10 && f.v <= 5000);
+        const deadhead = dhList.length ? dhList[0].v : 0;
+        const labeledLoaded = loadedList.find(f => f.labeled);
+        let miles = labeledLoaded ? labeledLoaded.v
+            : (loadedList.length ? Math.max(...loadedList.map(f => f.v)) : 0);
+
+        // ── 3. PAGO ──────────────────────────────────────────────────
+        const NOT_PAY = /(?:insurance|seguro|cargo\s*value|value|valor|coverage|cobertura|liability|bond|weight|peso|lbs?|pounds|libras|detention|layover|tonu)\b[^\n]{0,25}$/i;
+        const validRate = v => v >= 50 && v <= 50000;
+        const isPerMile = endIdx => /^\s*(?:\/\s*mi|per\s+mi|rpm\b|por\s+milla)/i.test(t.slice(endIdx, endIdx + 12));
+        let rate = 0;
+        // a) con etiqueta
+        for (const m of t.matchAll(/(?:\brate|\bpay(?:s|ing)?|\boffer(?:ing)?|\btotal(?:\s*pay)?|all[\s-]*in|\bflat|\bprice|\btarifa|\bpago|\bpaga|\bofrece(?:n)?)\b\s*(?:is|of|:|=|-|de)?\s*\$?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)/gi)) {
+            const v = num(m[1]);
+            if (validRate(v) && !isPerMile(m.index + m[0].length)) { rate = v; break; }
+        }
+        // b) primer importe que no sea seguro, valor de la carga, peso…
+        if (!rate) {
+            for (const m of t.matchAll(/\$\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)|\b(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s*(?:usd|dlls?|dollars?|d[oó]lares)\b/gi)) {
+                const v = num(m[1] || m[2]);
+                if (!validRate(v) || isPerMile(m.index + m[0].length)) continue;
+                if (NOT_PAY.test(lineBefore(m.index))) continue;
+                rate = v; break;
+            }
+        }
+        if (!rate && rpm > 0 && miles > 0) rate = Math.round(rpm * miles);
+
+        // ── 4. RUTA ──────────────────────────────────────────────────
+        const STATES = new Set(('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY ' +
+            'AB BC MB NB NL NS ON PE QC SK').split(' '));
+        const STOP = /^(?:pick\s*up|pickup|pu|from|origin|origen|load(?:ed)?(?:\s*at)?|carga|desde|de|shipper|recogida|recoge|delivery|deliver|drop(?:\s*off)?|del|dest(?:ination)?|destino|consignee|entrega|to|a|am|pm|asap|date|fecha|\d[\d\/:.\-]*)\s*:?\s+/i;
+        // Ciudad = las últimas palabras con mayúscula antes del estado ("New York",
+        // "St. Louis"); así no se cuela el texto de antes ("miles Dallas" -> "Dallas").
+        const cleanCity = s => {
+            const words = s.trim().split(/\s+/);
+            const tail = [];
+            for (let k = words.length - 1; k >= 0 && tail.length < 4; k--) {
+                if (/^[A-Z]/.test(words[k])) tail.unshift(words[k]); else break;
+            }
+            let c = (tail.length ? tail.join(' ') : words.slice(-3).join(' ')).replace(/^[.,;:'\- ]+/, '');
+            let prev; do { prev = c; c = c.replace(STOP, '').trim(); } while (c !== prev);
+            return c;
+        };
+        const findPlace = frag => {
+            for (const m of frag.matchAll(/([A-Za-z][A-Za-z.' ]*?),?\s+([A-Z]{2})\b/g)) {
+                if (!STATES.has(m[2])) continue;
+                const city = cleanCity(m[1]);
+                if (city.length >= 2) return `${city}, ${m[2]}`;
+            }
+            return '';
+        };
+        let origin = '', destination = '';
+        const PU_LABEL = /^\s*(?:pick\s*up|pickup|pu|origin|origen|shipper|recogida|recoge|from|load\s*at)\b(?:[^:\n]{0,20}:)?\s*-?\s*(.*)$/i;
+        const DEL_LABEL = /^\s*(?:delivery|deliver|drop(?:\s*off)?|del|dest(?:ination)?|destino|consignee|entrega|to)\b(?:[^:\n]{0,20}:)?\s*-?\s*(.*)$/i;
+        for (let i = 0; i < lines.length; i++) {
+            const pu = !origin && lines[i].match(PU_LABEL);
+            const de = !destination && lines[i].match(DEL_LABEL);
+            const m = pu || de;
+            if (!m) continue;
+            // El lugar va en la misma línea o, si la etiqueta está sola, en la siguiente
+            const place = findPlace(m[1]) || (!/[A-Za-z]{2}/.test(m[1]) && lines[i + 1] ? findPlace(lines[i + 1]) : '');
+            if (!place) continue;
+            if (pu) origin = place; else destination = place;
+        }
+        if (!origin || !destination) {
+            const CITY_ST = "([A-Za-z][A-Za-z.' -]*?,?\\s+[A-Z]{2})\\b";
+            const routeRe = new RegExp(CITY_ST + "\\s*(?:\\d{5})?\\s*(?:->|→|–|—|-|\\||>|\\b[Tt][Oo]\\b|\\ba\\b)\\s*" + CITY_ST);
+            const m = t.match(routeRe);
+            if (m) {
+                const o = findPlace(m[1]), d = findPlace(m[2]);
+                if (o && d) { origin = o; destination = d; }
+            }
         }
 
-        // ── 5. DETECTAR DEADHEAD ─────────────────────────────────────
-        // Formatos: DH 30mi, DH:30, deadhead 30 miles, empty 30mi
-        let deadhead = 0;
-        const dhMatch = t.match(/(?:dh|deadhead|empty)[:\s]+(\d+)\s*mi(?:les?)?/i)
-                     || t.match(/dh[:\s]*(\d+)/i);
-        if (dhMatch) deadhead = parseInt(dhMatch[1]);
-
-        // ── 6. VALIDACIÓN FINAL ──────────────────────────────────────
-        // Necesitamos al menos millas Y precio (o RPM) para que tenga sentido
-        const hasEnoughData = (miles > 0 && rate > 0) || (miles > 50 && rpm > 0);
-        if (!hasEnoughData) return null;
-
-        // Sanity check — valores fuera de rango no son cargas reales
-        if (miles > 0 && (miles < 10 || miles > 5000)) return null;
-        if (rate > 0 && (rate < 50 || rate > 50000)) return null;
+        // ── 5. RPM y validación ──────────────────────────────────────
+        if (!rpm && miles > 0 && rate > 0) rpm = parseFloat((rate / miles).toFixed(3));
+        const hasRoute = !!(origin && destination);
+        const enough = (miles > 0 && (rate > 0 || rpm > 0)) || (hasRoute && rate > 0);
+        if (!enough) return null;
 
         return { origin, destination, miles, deadhead, rate, rpm };
     }
@@ -832,7 +891,14 @@ RESPONSE FORMAT:
         const llenarDinero = () => {
             const rpmEl = document.getElementById('rpm');
             if (rpmEl && data.rate) rpmEl.value = '';
-            if (data.deadhead)    setVal('deadheadMiles', data.deadhead);
+            // Siempre se escribe el vacío (0 si la oferta no lo trae) para no
+            // arrastrar el de la oferta anterior
+            const dhEl = document.getElementById('deadheadMiles');
+            if (dhEl) {
+                dhEl.value = data.deadhead || 0;
+                dhEl.dispatchEvent(new Event('input', { bubbles: true }));
+                dhEl.dispatchEvent(new Event('change', { bubbles: true }));
+            }
             if (data.rate)        setVal('rate', data.rate);
             if (data.rpm && !data.rate) setVal('rpm', data.rpm);
             if (typeof window.calculate === 'function') setTimeout(() => window.calculate(), 100);
@@ -893,6 +959,13 @@ RESPONSE FORMAT:
                 parts.push(isEs ? `📊 RPM: **$${loadBoardData.rpm.toFixed(3)}/mi**` : `📊 RPM: **$${loadBoardData.rpm.toFixed(3)}/mi**`);
             if (loadBoardData.deadhead)
                 parts.push(isEs ? `🔄 Deadhead: **${loadBoardData.deadhead}mi**` : `🔄 Deadhead: **${loadBoardData.deadhead}mi**`);
+
+            // Avisar de lo que NO venía en el texto, para que el usuario lo complete
+            const faltan = [];
+            if (!(loadBoardData.origin && loadBoardData.destination)) faltan.push(isEs ? 'origen y destino' : 'origin and destination');
+            if (!loadBoardData.miles && !(loadBoardData.origin && loadBoardData.destination)) faltan.push(isEs ? 'millas' : 'miles');
+            if (!loadBoardData.deadhead) parts.push(isEs ? '🔄 Deadhead: **0** (no venía en la oferta; ponlo si manejas vacío hasta el pickup)' : '🔄 Deadhead: **0** (not in the offer; enter it if you drive empty to pickup)');
+            if (faltan.length) parts.push(isEs ? `⚠️ Falta: **${faltan.join(', ')}**. Complétalo en la calculadora.` : `⚠️ Missing: **${faltan.join(', ')}**. Fill it in the calculator.`);
 
             const msg = isEs
                 ? `He detectado una carga y llenado la calculadora:\n\n${parts.join('\n')}\n\n¿Analizo esta carga para ti?`

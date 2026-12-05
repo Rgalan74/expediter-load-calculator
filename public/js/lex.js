@@ -1006,6 +1006,11 @@ window.openLexChatModal = function () {
 
   function parseMarkdown(text) {
     return text
+      // Viñetas "* texto" al inicio de línea -> "• texto" (si no, se emparejan
+      // con un "*" de multiplicar y la línea sale en cursiva sin el signo)
+      .replace(/^([ 	]*)\*[ 	]+/gm, '$1• ')
+      // Multiplicación "1.073 * 341" -> "1.073 × 341"
+      .replace(/([\w$%).\/])[ 	]+\*[ 	]+(?=[\w$(])/g, '$1 × ')
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.+?)\*/g, '<em>$1</em>')
       .replace(/\n/g, '<br>');
