@@ -20,6 +20,9 @@ window.lexAI = window.lexAI || {};
 
 // Cache last analysis for re-rendering on language change
 let _lastLexAnalysis = null;
+// Último análisis escrito en el chat: no se repite el mismo mensaje seguido
+let _lastInjectedMsg = '';
+let _lastInjectedAt = 0;
 
 // ============================================================
 //  showLexInsightInPanel
@@ -83,6 +86,12 @@ window.lexAI.showLexInsightInPanel = function (analysis, options = {}) {
   // ── Inyectar en el chat ────────────────────────────────────
   // Si el chat no está abierto, abrirlo primero y luego esperar a que el DOM esté listo
   const injectMsg = () => {
+    if (msg === _lastInjectedMsg && Date.now() - _lastInjectedAt < 10 * 60 * 1000) {
+      debugLog('[LEX-UI] Mismo análisis ya mostrado, no se repite');
+      return;
+    }
+    _lastInjectedMsg = msg;
+    _lastInjectedAt = Date.now();
     if (typeof window.appendLexMessageFromRouter === 'function') {
       window.appendLexMessageFromRouter(msg);
       // Cambiar al tab de chat para que el usuario lo vea

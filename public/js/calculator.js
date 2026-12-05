@@ -1900,10 +1900,13 @@ function showDecisionPanel(calculationData = {}) {
 
   // ========== ANALIZAR CON LEX AUTOMÁTICAMENTE ==========
   if (typeof window.analyzeLexLoad === 'function') {
-    setTimeout(() => {
+    // Un solo análisis aunque calculate() se dispare varias veces seguidas
+    // (al pegar una oferta se llenan varios campos y llega la ruta de Google)
+    clearTimeout(window._lexAutoAnalysisTimer);
+    window._lexAutoAnalysisTimer = setTimeout(() => {
       debugLog("[LEX] Ejecutando análisis automático al mostrar panel...");
       window.analyzeLexLoad();
-    }, 500); // Pequeño delay para que la UI respire
+    }, 800);
   }
 
   // ========== NOTAS + HISTORIAL + DÍA ==========
