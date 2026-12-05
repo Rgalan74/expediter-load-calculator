@@ -131,7 +131,7 @@
         const th = el('th', null, 'padding:8px 6px;text-align:center;vertical-align:top;');
         th.appendChild(el('div', letters[i], 'font-size:18px;font-weight:800;color:#22D3EE;'));
         th.appendChild(el('div', `${o.origin} → ${o.destination}`, 'font-size:12px;font-weight:600;color:#cbd5e1;'));
-        const rm = el('button', es ? 'Quitar' : 'Remove', 'margin-top:4px;font-size:11px;background:none;border:1px solid #374151;color:#9ca3af;border-radius:6px;padding:2px 8px;cursor:pointer;');
+        const rm = el('button', es ? 'Quitar' : 'Remove', 'margin-top:4px;font-size:11px;line-height:1.2;min-height:0;height:auto;background:none;border:1px solid #374151;color:#9ca3af;border-radius:6px;padding:2px 8px;cursor:pointer;');
         rm.onclick = () => { save(load().filter(z => z.id !== o.id)); openModal(); };
         th.appendChild(rm);
         hr.appendChild(th);
@@ -170,6 +170,13 @@
         sum.appendChild(el('div', es
           ? `⚡ Mejor por hora: ${letters[iHora]} (${money(list[iHora].porHora)}/h)${iHora !== iNet ? ' — te deja más tiempo para otra carga' : ''}`
           : `⚡ Best per hour: ${letters[iHora]} (${money(list[iHora].porHora)}/h)${iHora !== iNet ? ' — leaves you more time for another load' : ''}`));
+        // Cuales cumplen la meta por dia (si la prueba la calcula)
+        const conMeta = list.map((o, i) => (o.frenteMeta !== null && o.frenteMeta >= 0) ? letters[i] : null).filter(Boolean);
+        if (list.some(o => o.frenteMeta !== null)) {
+          sum.appendChild(el('div', es
+            ? (conMeta.length ? `🎯 Cumple tu meta por día: ${conMeta.join(', ')}` : '🎯 Ninguna cumple tu meta por día: negocia o busca otra')
+            : (conMeta.length ? `🎯 Meets your daily goal: ${conMeta.join(', ')}` : '🎯 None meets your daily goal: negotiate or look for another')));
+        }
         list.forEach((o, i) => {
           if (o.destinoDificil) sum.appendChild(el('div', es
             ? `📍 Ojo: ${letters[i]} termina en ${o.destState}, donde según tu historial cuesta salir`
