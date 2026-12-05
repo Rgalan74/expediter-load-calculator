@@ -753,7 +753,7 @@ window.openLexChatModal = function () {
   setTimeout(async () => {
     try {
       const uid = window.currentUser?.uid;
-      if (!uid) return;
+      if (!uid) throw new Error('sin usuario');
       const isEs = (window.i18n?.currentLang || localStorage.getItem('app_language') || 'en') === 'es';
       const cargaActiva = window._lastDecisionData;
 
@@ -825,6 +825,7 @@ window.openLexChatModal = function () {
           if (typeof appendLexMessage === 'function') appendLexMessage(msg);
         }
         _populateMiNegocioActions(isEs, analysis?.color);
+        if (!analysis) throw new Error('analisis vacio');
         return;
       }
 
@@ -864,14 +865,24 @@ window.openLexChatModal = function () {
         ? (hora < 12 ? 'Buenos días' : hora < 18 ? 'Buenas tardes' : 'Buenas noches')
         : (hora < 12 ? 'Good morning' : hora < 18 ? 'Good afternoon' : 'Good evening');
 
-      const [loadsSnap, profileSnap, recentSnap] = await Promise.all([
+      // Últimas cargas: la consulta orderBy('date','desc') necesitaba un índice
+      // (userId, date DESC) que no existe y fallaba en silencio, dejando el chat en
+      // "Cargando resumen...". Se usa el índice (userId, date ASC) y se ordena aquí.
+      const since90 = new Date(now.getTime() - 90 * 86400000).toISOString().split('T')[0];
+      const [loadsSnap, profileSnap, recentQuery] = await Promise.all([
         firebase.firestore().collection('loads')
           .where('userId', '==', uid)
           .where('date', '>=', firstDay.toISOString().split('T')[0]).get(),
         firebase.firestore().collection('lexProfiles').doc(uid).get(),
         firebase.firestore().collection('loads')
-          .where('userId', '==', uid).orderBy('date', 'desc').limit(7).get()
+          .where('userId', '==', uid)
+          .where('date', '>=', since90).get()
       ]);
+      const recentDocs = recentQuery.docs
+        .slice()
+        .sort((a, b) => String(b.data().date || '').localeCompare(String(a.data().date || '')))
+        .slice(0, 7);
+      const recentSnap = { size: recentDocs.length, forEach: fn => recentDocs.forEach(fn) };
 
       const p = profileSnap.data() || {};
       let ingresos = 0, millas = 0;
@@ -919,6 +930,11 @@ window.openLexChatModal = function () {
 
     } catch (e) {
       debugLog('[LEX] Error en mensaje de apertura:', e);
+      // Nunca dejar el chat en "Cargando resumen...": saludo sencillo
+      const isEsF = (window.i18n?.currentLang || localStorage.getItem('app_language') || 'en') === 'es';
+      if (typeof appendLexMessage === 'function') appendLexMessage(isEsF
+        ? '👋 ¡Hola! Pega una oferta de carga o pregúntame lo que necesites.'
+        : '👋 Hi! Paste a load offer or ask me anything.');
     }
   }, 600);
 
