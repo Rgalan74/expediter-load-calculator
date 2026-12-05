@@ -103,6 +103,7 @@ async function loadTabData(tabId) {
 
             case 'finances':
                 debugLog(" [MAIN] Tab Finanzas abierta, activando Resumen...");
+                if (typeof window.renderMonthTracker === 'function') window.renderMonthTracker();
                 initPeriodSelectors("global");
 
                 // La carga de datos ahora usa caché inteligente

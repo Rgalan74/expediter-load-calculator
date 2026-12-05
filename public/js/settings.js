@@ -591,6 +591,11 @@ function applyConfigurationToForm(config) {
         if (_dpgWrap) {
             _dpgWrap.style.display = (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled()) ? '' : 'none';
         }
+        // Con la meta por dia, el margen % no decide el veredicto: se oculta (el valor se conserva)
+        const _tpWrap = document.getElementById('targetProfit')?.closest('div');
+        if (_tpWrap) {
+            _tpWrap.style.display = (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled()) ? 'none' : '';
+        }
 
         let fieldsLoaded = 0;
 
