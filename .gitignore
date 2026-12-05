@@ -98,3 +98,6 @@ Auditoria/*.json
 # Weather secrets and isolated validation artifacts
 **/.secret.local
 lab/
+
+# Founder skill: datos de negocio (precios, margenes, clientes) - repo publico
+founder/
