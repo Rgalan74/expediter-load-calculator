@@ -452,7 +452,7 @@ function fixedPerDayEnabled() {
 }
 window.fixedPerDayEnabled = fixedPerDayEnabled;
 
-// Meta de ganancia limpia por dia de la carga (con fijos por dia). Ejemplo $200;
+// Meta de ganancia limpia por dia de la carga (con fijos por dia). Ejemplo $250;
 // en la prueba se cambia con app.html?metaDia=250 (se guarda en este dispositivo).
 try {
   const _m = Number(new URLSearchParams(location.search).get('metaDia'));
@@ -462,7 +462,7 @@ function dailyProfitGoal() {
   const fromProfile = Number(window.currentUser?.profileData?.dailyProfitGoal);
   if (fromProfile > 0) return fromProfile;
   try { const v = Number(localStorage.getItem('sls_meta_dia')); if (v > 0) return v; } catch (e) { /* nada */ }
-  return 200;
+  return 250;
 }
 window.dailyProfitGoal = dailyProfitGoal;
 
