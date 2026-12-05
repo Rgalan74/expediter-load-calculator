@@ -606,6 +606,7 @@
     "label_min_rpm": "RPM Mínimo ($)",
     "label_target_rpm": "RPM Objetivo ($)",
     "label_target_profit": "Margen de Ganancia Objetivo (%)",
+    "label_daily_goal": "Meta de ganancia por día ($)",
     "label_owner_pay": "Tu sueldo mensual ($)",
     "owner_pay_hint": "Opcional. Lo que necesitas sacar al mes. Se reparte por día de trabajo: cada carga debe cubrir sus costos más tu sueldo de los días que ocupa. Si lo pones, reemplaza al margen objetivo en el semáforo.",
     "label_work_days": "Días de trabajo al mes",
@@ -1856,6 +1857,7 @@
     "min_rate_hint": "Tarifa mínima que aceptas. Déjalo en 0 si no quieres un mínimo.",
     "monthly_miles_hint": "Meta de millas al mes",
     "profit_target_hint": "Meta de ganancia neta",
+    "daily_goal_hint": "Lo que quieres que te quede limpio por cada día que ocupa una carga. Debe cubrir también los días sin carga.",
     "vehicle_type_ph": "Escribe el tipo de vehículo",
     "business_name_ph": "Tu LLC"
   }

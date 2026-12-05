@@ -350,6 +350,14 @@ function saveUserConfiguration() {
             targetProfit: parseFloat(document.getElementById('targetProfit')?.value) || 20
         };
 
+        // Meta de ganancia por dia: solo se guarda con la prueba de fijos por dia
+        // activa (campo visible); para los demas no se escribe nada nuevo.
+        const _dpgEl = document.getElementById('dailyProfitGoal');
+        if (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled() &&
+            _dpgEl && Number(_dpgEl.value) > 0) {
+            config.dailyProfitGoal = Math.round(Number(_dpgEl.value));
+        }
+
         debugLog(" Configuration to save:", config);
 
         // ✅ CALCULAR costs PARA EL CALCULADOR
@@ -423,7 +431,8 @@ function saveUserConfiguration() {
                 otherFixed: config.otherFixed,
                 lodgingMonthly: config.lodgingMonthly,
                 vehicleType: config.vehicleType,
-                fuelPriceUpdatedAt: config.fuelPriceUpdatedAt
+                fuelPriceUpdatedAt: config.fuelPriceUpdatedAt,
+                ...(config.dailyProfitGoal ? { dailyProfitGoal: config.dailyProfitGoal } : {})
             };
             document.dispatchEvent(new Event('configSaved'));
         }
@@ -573,8 +582,15 @@ function applyConfigurationToForm(config) {
             ['repairsPerMile', config.repairsPerMile],
             ['targetRPM', config.targetRPM],
             ['monthlyMilesGoal', config.monthlyMilesGoal],
-            ['targetProfit', config.targetProfit]
+            ['targetProfit', config.targetProfit],
+            ['dailyProfitGoal', config.dailyProfitGoal]
         ];
+
+        // Campo de meta por dia: visible solo con la prueba de fijos por dia
+        const _dpgWrap = document.getElementById('dailyProfitGoalWrap');
+        if (_dpgWrap) {
+            _dpgWrap.style.display = (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled()) ? '' : 'none';
+        }
 
         let fieldsLoaded = 0;
 
