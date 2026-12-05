@@ -3,8 +3,9 @@
 // hasta 3 ofertas calculadas en la calculadora, lado a lado en un modal.
 // No elige un ganador a secas: muestra mas dinero, mejor por hora y donde terminas.
 // Solo visible con la prueba activa (?fijosDia=1). Las ofertas viven solo en
-// memoria: sobreviven a "Limpiar" (para añadir la siguiente) y se vacian al
-// recargar la pagina. No se guarda nada en la cuenta.
+// memoria: se vacian con "Limpiar" de la calculadora, con "Vaciar" o al recargar.
+// Para comparar, se cambian los datos y se recalcula (no hace falta Limpiar).
+// No se guarda nada en la cuenta.
 
 (function () {
   const MAX = 3;
@@ -196,6 +197,8 @@
   }
 
   try { sessionStorage.removeItem('sls_compare_offers'); } catch (e) { /* nada */ }
+  // Limpiar de la calculadora empieza de cero: tambien vacia la comparacion
+  window.compareOffersClear = () => { closeModal(); save([]); };
   window.compareOffersAdd = addCurrentAndOpen;
   window.compareOffersOpen = openModal;
   document.addEventListener('DOMContentLoaded', updateButton);
