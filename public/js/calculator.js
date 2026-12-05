@@ -19,12 +19,13 @@
 
 //  TUS COSTOS OPERATIVOS REALES - Actualizado DINÁMICO 2025
 // Ahora obtiene los datos del perfil del usuario si existe, o usa defaults seguros
+// Valores de ejemplo de una cargo van real (2026-12); el usuario debe poner los suyos.
 const DEFAULT_COSTS = {
-  combustible: 0.195,  // $3.70/gal ÷ 19 MPG
-  mantenimiento: 0.051, // mant $0.014 + tires $0.012 + reparaciones $0.025
+  combustible: 0.22,   // $3.50/gal ÷ 16 MPG
+  mantenimiento: 0.05, // aceite, gomas, frenos, reparaciones
   comida: 0,     // eliminado — no aplica como costo operativo
-  costosFijos: 0.288, // $2,307/mes ÷ 8,000 mi (auto + seguro + permisos + otros)
-  TOTAL: 0.534
+  costosFijos: 0.38,  // seguro + pago de la van + teléfono + otros, por milla
+  TOTAL: 0.65
 };
 
 // Getter dinámico para usar los costos actuales del usuario.
@@ -61,7 +62,7 @@ function getConfigCosts() {
     comida = _costNum(costs.hospedaje) ?? 0;
     costosFijos = _costNum(costs.costosFijos) ?? 0;
   } else if (defFuel !== null && defFuel > 0) {
-    // Esquema B — perfil default del onboarding (promedio de industria, $0.55/mi)
+    // Esquema B — perfil default del onboarding (valores de ejemplo: $0.65/mi; perfiles antiguos $0.55)
     combustible = defFuel;
     mantenimiento = _costNum(costs.maintenanceCost) ?? 0;
     comida = 0;
@@ -1630,7 +1631,7 @@ function showDecisionPanel(calculationData = {}) {
     const _fallbackText = {
       real: 'Cost per mile: your real expenses',
       config: 'Cost per mile: estimate from your Settings',
-      default: 'Cost per mile: industry average — set up your costs'
+      default: '⚠️ SAMPLE cost per mile, not yours — enter your costs in Settings for an accurate verdict'
     }[_info.source];
     const _text = window.i18n?.t('calculator.cpm_source_' + _info.source) || _fallbackText;
     const _isEs = (window.i18n?.currentLang || 'en') === 'es';

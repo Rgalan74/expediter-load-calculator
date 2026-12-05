@@ -282,13 +282,13 @@ async function initializeLexProfile() {
         combustible:   window.TU_COSTO_REAL.combustible   || 0.195,
         mantenimiento: window.TU_COSTO_REAL.mantenimiento || 0.051,
         costosFijos:   window.TU_COSTO_REAL.costosFijos   || 0.288,
-        total:         window.TU_COSTO_REAL.TOTAL          || 0.534
+        total:         window.TU_COSTO_REAL.TOTAL          || 0.65
       } : {
         combustible:   0.195,
         mantenimiento: 0.051,
         comida:        0,
         costosFijos:   0.288,
-        total:         0.534
+        total:         0.65
       },
       stateNotes,
       laneStats,
@@ -807,7 +807,7 @@ window.lexAI.analyzeHistoryLoads = async function (loadsInput) {
     const rpms = [];
 
     // Fallback global cpm default si no existe en currentUser
-    const defaultCPM = window.TU_COSTO_REAL?.TOTAL || 0.55;
+    const defaultCPM = window.TU_COSTO_REAL?.TOTAL || 0.65;
 
     loads.forEach((load) => {
       const miles = (load.totalMiles || 0) + (load.deadheadMiles || 0);

@@ -79,7 +79,7 @@
     "cpm_switch_notice": "From now on we use your real expenses: your cost per mile went from ${{from}} to ${{to}}.",
     "after_pay_label": "After your pay",
     "cpm_source_config": "Cost per mile: estimate from your Settings",
-    "cpm_source_default": "Cost per mile: industry average — set up your costs",
+    "cpm_source_default": "⚠️ SAMPLE cost per mile, not yours — enter your costs in Settings for an accurate verdict",
     "load_saved_success": "✅ Load saved successfully",
     "load_saved_error": "❌ Error saving load. Try again.",
     "limit_reached": "Monthly load limit reached. Upgrade to save more.",
