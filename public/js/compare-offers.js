@@ -2,23 +2,19 @@
 // COMPARAR OFERTAS (prueba de fijos por dia, 2026-12-05, decision de Ricardo):
 // hasta 3 ofertas calculadas en la calculadora, lado a lado en un modal.
 // No elige un ganador a secas: muestra mas dinero, mejor por hora y donde terminas.
-// Solo visible con la prueba activa (?fijosDia=1). Las ofertas viven en esta
-// pestana (sessionStorage); no se guarda nada en la cuenta.
+// Solo visible con la prueba activa (?fijosDia=1). Las ofertas viven solo en
+// memoria: sobreviven a "Limpiar" (para añadir la siguiente) y se vacian al
+// recargar la pagina. No se guarda nada en la cuenta.
 
 (function () {
   const MAX = 3;
-  const KEY = 'sls_compare_offers';
+  let OFFERS = [];
   const isEs = () => (window.i18n?.currentLang || 'en') === 'es';
   const money = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(Number(n) || 0)).toLocaleString('en-US');
   const enabled = () => typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled();
 
-  function load() {
-    try { return JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
-  }
-  function save(list) {
-    try { sessionStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* solo en memoria */ }
-    updateButton();
-  }
+  function load() { return OFFERS.slice(); }
+  function save(list) { OFFERS = list.slice(); updateButton(); }
 
   function snapshot() {
     const d = window._lastDecisionData;
@@ -46,8 +42,8 @@
     const n = load().length;
     const lbl = btn.querySelector('span');
     if (lbl) lbl.textContent = isEs()
-      ? (n ? `Comparar ofertas (${n}/${MAX})` : 'Comparar con otra oferta')
-      : (n ? `Compare offers (${n}/${MAX})` : 'Compare with another offer');
+      ? (n ? `Añadir y comparar (${n}/${MAX})` : 'Comparar con otra oferta')
+      : (n ? `Add and compare (${n}/${MAX})` : 'Compare with another offer');
   }
 
   // Boton: añade la carga actual (si no esta ya) y abre el modal
@@ -199,6 +195,7 @@
     document.body.appendChild(ov);
   }
 
+  try { sessionStorage.removeItem('sls_compare_offers'); } catch (e) { /* nada */ }
   window.compareOffersAdd = addCurrentAndOpen;
   window.compareOffersOpen = openModal;
   document.addEventListener('DOMContentLoaded', updateButton);
