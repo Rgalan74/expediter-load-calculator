@@ -409,9 +409,40 @@ function routeFuel(route) {
   return { cpm: price / mpg, price, base: rp.price, adjust, mpg, fuelType, parts: rp.parts, period: rp.period, weighted: rp.weighted };
 }
 
+// ------------------------------------------------------------------
+// FIJOS POR DIA (en prueba, 2026-12-05, decision de Ricardo):
+// el seguro, la van, permisos y otros fijos de Configuracion corren por dia de
+// calendario: fijos del mes / 30 x dias que ocupa la carga. A mitad de mes no se
+// sabe cuantas millas ni cuantos dias se trabajaran, asi que no se usan.
+// Solo se activa en este dispositivo con app.html?fijosDia=1 (?fijosDia=0 lo
+// quita). Sin activar, todo sigue por milla como antes.
+// ------------------------------------------------------------------
+try {
+  const _q = new URLSearchParams(location.search).get('fijosDia');
+  if (_q === '1') localStorage.setItem('sls_fijos_dia', '1');
+  else if (_q === '0') localStorage.removeItem('sls_fijos_dia');
+} catch (e) { /* sin localStorage: queda por milla */ }
+
+function fixedPerDayEnabled() {
+  try { return localStorage.getItem('sls_fijos_dia') === '1'; } catch (e) { return false; }
+}
+window.fixedPerDayEnabled = fixedPerDayEnabled;
+
+// Parte FIJA (de Configuracion) que trae el costo por milla actual, o null si
+// no se puede separar (perfil de ejemplo o sin fijos en Configuracion).
+function fixedPerMileIncluded(costs) {
+  const src = getActiveCpmInfo().source;
+  if (src === 'real') return costs.fixedFromConfig ? (Number(costs.fixedPerMile) || 0) : null;
+  if (src === 'config' && (_costNum(window.currentUser?.costs?.combustible) || 0) > 0) {
+    return Number(costs.costosFijos) || 0;
+  }
+  return null;
+}
+
 // UNICA formula del costo de una carga (pantalla, panel, guardado e Historial):
 //   combustible (precio de la ruta o de Configuracion) + otros costos por milla
 //   + comida/hospedaje por dia de viaje (promedio real) + peajes de la carga.
+//   Con fijos por dia activo: los fijos de Configuracion van por dia, no por milla.
 function calculateTotalExpenses(totalMiles, tolls = 0, route = null) {
   const miles = Math.max(0, Number(totalMiles) || 0);
   const costs = getUsersCosts();
@@ -421,7 +452,18 @@ function calculateTotalExpenses(totalMiles, tolls = 0, route = null) {
   const foodPerDay = Number(costs.comidaPorDia) || 0;
   const tripDays = miles > 0 ? estimateTripDays(miles) : 0;
   const foodCost = miles * (Number(costs.comida) || 0) + foodPerDay * tripDays;
-  const fixedCosts = miles * (Number(costs.costosFijos) || 0);
+  let fixedCosts = miles * (Number(costs.costosFijos) || 0);
+  let fixedMode = 'mile', fixedPerDay = 0, fixedDayCost = 0;
+  if (miles > 0 && fixedPerDayEnabled()) {
+    const monthly = configFixedMonthly();
+    const included = fixedPerMileIncluded(costs);
+    if (monthly > 0 && included !== null) {
+      fixedPerDay = monthly / 30;
+      fixedDayCost = fixedPerDay * tripDays;
+      fixedCosts = miles * Math.max(0, (Number(costs.costosFijos) || 0) - included) + fixedDayCost;
+      fixedMode = 'day';
+    }
+  }
   tolls = Number(tolls) || 0;
 
   return {
@@ -431,6 +473,9 @@ function calculateTotalExpenses(totalMiles, tolls = 0, route = null) {
     foodPerDay,
     tripDays,
     fixedCosts,
+    fixedMode,
+    fixedPerDay,
+    fixedDayCost,
     tolls,
     fuelRoute,
     // Costo por milla de ESTA carga sin peajes (umbrales del panel)
@@ -1636,6 +1681,12 @@ function showDecisionPanel(calculationData = {}) {
     const _text = window.i18n?.t('calculator.cpm_source_' + _info.source) || _fallbackText;
     const _isEs = (window.i18n?.currentLang || 'en') === 'es';
     _cpmNoteEl.textContent = `${_text} · $${(_exp.costPerMile || _info.cpm).toFixed(3)}/mi ${_isEs ? 'en esta carga' : 'on this load'}`;
+    if (_exp.fixedMode === 'day') {
+      const _d = Math.round(_exp.tripDays * 10) / 10;
+      _cpmNoteEl.textContent += _isEs
+        ? ` · Fijos por día (prueba): $${_exp.fixedPerDay.toFixed(0)}/día × ${_d} días = $${_exp.fixedDayCost.toFixed(0)}`
+        : ` · Fixed per day (test): $${_exp.fixedPerDay.toFixed(0)}/day × ${_d} days = $${_exp.fixedDayCost.toFixed(0)}`;
+    }
     const _fuelAge = fuelPriceAgeDays();
     if (_exp.fuelRoute) {
       const _fr = _exp.fuelRoute;
