@@ -232,7 +232,16 @@ function renderCpmBreakdown() {
       : (isEs ? 'Otros costos por milla (todo el periodo)' : 'Other per-mile costs (whole period)'),
     `${money(otherTotal)}  →  ${perMile(otherTotal, b.milesLong)}`, true);
 
-  if (_uc.fixedFromConfig) {
+  if (_uc.fixedFromConfig && fixedPerDayEnabled()) {
+    // Prueba de fijos por dia: no se reparten por milla
+    addRow(isEs
+      ? `Fijos de Configuración por día (prueba): ${money(_uc.fixedMonthly)}/mes ÷ 30 días`
+      : `Fixed costs from Settings per day (test): ${money(_uc.fixedMonthly)}/mo ÷ 30 days`,
+      `${money(_uc.fixedMonthly / 30)}/${isEs ? 'día' : 'day'}`, true);
+    addNote(isEs
+      ? 'Cada carga paga los fijos de los días que ocupa. Los días sin carga no se cargan a ninguna carga: los cubre tu meta de ganancia por día.'
+      : 'Each load pays the fixed costs of the days it takes. Days without loads are not charged to any load: your daily profit goal covers them.');
+  } else if (_uc.fixedFromConfig) {
     addRow(isEs
       ? `Fijos de Configuración: ${money(_uc.fixedMonthly)}/mes ÷ ${Number(b.realMonthlyMiles).toLocaleString()} mi/mes (tu promedio real)`
       : `Fixed costs from Settings: ${money(_uc.fixedMonthly)}/mo ÷ ${Number(b.realMonthlyMiles).toLocaleString()} mi/mo (your real average)`,
@@ -295,7 +304,12 @@ function renderCpmBreakdown() {
     addRow(isEs ? 'Gasolina (todo el periodo)' : 'Fuel (whole period)',
       `${money(b.fuelLong)}  →  ${perMile(b.fuelLong, b.milesLong)}`, true);
   }
-  addRow(isEs ? 'Costo por milla de referencia (hospedaje promediado por milla)' : 'Reference cost per mile (lodging averaged per mile)', '$' + Number(engine.cpm).toFixed(3) + '/mi', true);
+  if (_uc.fixedFromConfig && fixedPerDayEnabled()) {
+    addRow(isEs ? 'Costo por milla de referencia SIN fijos (los fijos van por día)' : 'Reference cost per mile WITHOUT fixed costs (fixed go per day)',
+      '$' + Math.max(0, Number(engine.cpm) - (Number(_uc.fixedPerMile) || 0)).toFixed(3) + '/mi', true);
+  } else {
+    addRow(isEs ? 'Costo por milla de referencia (hospedaje promediado por milla)' : 'Reference cost per mile (lodging averaged per mile)', '$' + Number(engine.cpm).toFixed(3) + '/mi', true);
+  }
   addNote(isEs
     ? 'En cada carga: gasolina, otros costos y hospedaje por milla + peajes de esa carga.'
     : 'Per load: fuel, other costs and lodging per mile + that load’s tolls.');
@@ -360,6 +374,16 @@ function estimateTripDays(miles) {
   return Math.max(1, (m / pr.speedAvg + Math.floor(m / 300) * 0.5) / pr.horasManejoPorDia);
 }
 window.estimateTripDays = estimateTripDays;
+
+// Dias que ocupa la carga para los FIJOS POR DIA y la meta por dia: misma regla
+// de horas, pero minimo medio dia (una carga corta no ocupa un dia entero).
+function fixedDaysForLoad(miles) {
+  const pr = getVehicleProfile() || {};
+  const speed = Number(pr.speedAvg) || 60;
+  const hoursPerDay = Number(pr.horasManejoPorDia) || 10;
+  const m = Math.max(0, Number(miles) || 0);
+  return Math.max(0.5, (m / speed + Math.floor(m / 300) * 0.5) / hoursPerDay);
+}
 
 // Tipo de combustible del usuario (por defecto segun su vehiculo).
 function getUserFuelType() {
@@ -428,6 +452,20 @@ function fixedPerDayEnabled() {
 }
 window.fixedPerDayEnabled = fixedPerDayEnabled;
 
+// Meta de ganancia limpia por dia de la carga (con fijos por dia). Ejemplo $250;
+// en la prueba se cambia con app.html?metaDia=250 (se guarda en este dispositivo).
+try {
+  const _m = Number(new URLSearchParams(location.search).get('metaDia'));
+  if (_m > 0) localStorage.setItem('sls_meta_dia', String(_m));
+} catch (e) { /* queda el ejemplo */ }
+function dailyProfitGoal() {
+  const fromProfile = Number(window.currentUser?.profileData?.dailyProfitGoal);
+  if (fromProfile > 0) return fromProfile;
+  try { const v = Number(localStorage.getItem('sls_meta_dia')); if (v > 0) return v; } catch (e) { /* nada */ }
+  return 250;
+}
+window.dailyProfitGoal = dailyProfitGoal;
+
 // Parte FIJA (de Configuracion) que trae el costo por milla actual, o null si
 // no se puede separar (perfil de ejemplo o sin fijos en Configuracion).
 function fixedPerMileIncluded(costs) {
@@ -453,13 +491,14 @@ function calculateTotalExpenses(totalMiles, tolls = 0, route = null) {
   const tripDays = miles > 0 ? estimateTripDays(miles) : 0;
   const foodCost = miles * (Number(costs.comida) || 0) + foodPerDay * tripDays;
   let fixedCosts = miles * (Number(costs.costosFijos) || 0);
-  let fixedMode = 'mile', fixedPerDay = 0, fixedDayCost = 0;
+  let fixedMode = 'mile', fixedPerDay = 0, fixedDayCost = 0, fixedDays = 0;
   if (miles > 0 && fixedPerDayEnabled()) {
     const monthly = configFixedMonthly();
     const included = fixedPerMileIncluded(costs);
     if (monthly > 0 && included !== null) {
       fixedPerDay = monthly / 30;
-      fixedDayCost = fixedPerDay * tripDays;
+      fixedDays = fixedDaysForLoad(miles);
+      fixedDayCost = fixedPerDay * fixedDays;
       fixedCosts = miles * Math.max(0, (Number(costs.costosFijos) || 0) - included) + fixedDayCost;
       fixedMode = 'day';
     }
@@ -476,6 +515,7 @@ function calculateTotalExpenses(totalMiles, tolls = 0, route = null) {
     fixedMode,
     fixedPerDay,
     fixedDayCost,
+    fixedDays,
     tolls,
     fuelRoute,
     // Costo por milla de ESTA carga sin peajes (umbrales del panel)
@@ -1468,9 +1508,14 @@ function showDecisionPanel(calculationData = {}) {
   const _horasSueldo = (_googleSpeed >= 35 && _googleSpeed <= 80)
     ? _googleHours + calcularTiempoReal(totalMiles, _vp.speedAvg).paradas * 0.5
     : _horasViaje;
-  const _diasSueldo = Math.max(1, _horasSueldo / _vp.horasManejoPorDia);
+  let _diasSueldo = Math.max(1, _horasSueldo / _vp.horasManejoPorDia);
+  // Prueba de fijos por dia: el objetivo es costo + META DE GANANCIA POR DIA x
+  // los mismos dias con los que se cargaron los fijos (en vez del margen %)
+  const _expDia = Number(totalMiles) > 0 ? calculateTotalExpenses(totalMiles, 0, window._lastLoadRoute) : null;
+  const _metaDiaActiva = !!(_expDia && _expDia.fixedMode === 'day');
+  if (_metaDiaActiva) _diasSueldo = _expDia.fixedDays;
   const _diasSueldoTxt = String(Math.round(_diasSueldo * 10) / 10);
-  const _payShare = getOwnerPayPerDay() * _diasSueldo;
+  const _payShare = (_metaDiaActiva ? dailyProfitGoal() : getOwnerPayPerDay()) * _diasSueldo;
   const _payPerMile = (_payShare > 0 && totalMiles > 0) ? _payShare / totalMiles : 0;
   const _targetRPM_margen = _payPerMile > 0
     ? _cpm + _payPerMile
@@ -1682,7 +1727,7 @@ function showDecisionPanel(calculationData = {}) {
     const _isEs = (window.i18n?.currentLang || 'en') === 'es';
     _cpmNoteEl.textContent = `${_text} · $${(_exp.costPerMile || _info.cpm).toFixed(3)}/mi ${_isEs ? 'en esta carga' : 'on this load'}`;
     if (_exp.fixedMode === 'day') {
-      const _d = Math.round(_exp.tripDays * 10) / 10;
+      const _d = Math.round(_exp.fixedDays * 10) / 10;
       _cpmNoteEl.textContent += _isEs
         ? ` · Fijos por día (prueba): $${_exp.fixedPerDay.toFixed(0)}/día × ${_d} días = $${_exp.fixedDayCost.toFixed(0)}`
         : ` · Fixed per day (test): $${_exp.fixedPerDay.toFixed(0)}/day × ${_d} days = $${_exp.fixedDayCost.toFixed(0)}`;
@@ -1738,7 +1783,9 @@ function showDecisionPanel(calculationData = {}) {
   if (_afterPayEl) {
     if (_payShare > 0) {
       const _afterPay = netProfit - _payShare;
-      const _label = window.i18n?.t('calculator.after_pay_label') || 'After your pay';
+      const _label = _metaDiaActiva
+        ? ((window.i18n?.currentLang || 'en') === 'es' ? `Frente a tu meta de $${dailyProfitGoal().toFixed(0)}/día` : `Vs your $${dailyProfitGoal().toFixed(0)}/day goal`)
+        : (window.i18n?.t('calculator.after_pay_label') || 'After your pay');
       const _amount = _afterPay >= 0 ? `$${_afterPay.toFixed(2)}` : `-$${Math.abs(_afterPay).toFixed(2)}`;
       const _daysWord = (window.i18n?.currentLang || 'en') === 'es' ? 'día(s)' : 'day(s)';
       _afterPayEl.textContent = `${_label} (${_diasSueldoTxt} ${_daysWord}, $${_payShare.toFixed(0)}): ${_amount}`;
@@ -1894,7 +1941,11 @@ function showDecisionPanel(calculationData = {}) {
         } else {
           // Misma regla que el semaforo: con sueldo configurado, el objetivo
           // es costo + sueldo de los dias de la carga; sin sueldo, el margen.
-          if (_payShare > 0) {
+          if (_payShare > 0 && _metaDiaActiva) {
+            _coDetailEl.textContent = _lang === 'es'
+              ? `Para cubrir tus costos y tu meta de $${dailyProfitGoal().toFixed(0)}/día × ${_diasSueldoTxt} día(s) ($${Math.round(_payShare).toLocaleString()}), necesitas $${_targetRate.toLocaleString()} (faltan $${_gapAmount.toLocaleString()}). Sugiere $${_idealRate.toLocaleString()} y negocia.`
+              : `To cover your costs and your $${dailyProfitGoal().toFixed(0)}/day goal × ${_diasSueldoTxt} day(s) ($${Math.round(_payShare).toLocaleString()}), you need $${_targetRate.toLocaleString()} ($${_gapAmount.toLocaleString()} short). Counter at $${_idealRate.toLocaleString()} and negotiate.`;
+          } else if (_payShare > 0) {
             _coDetailEl.textContent = _lang === 'es'
               ? `Para cubrir tus costos y tu sueldo de ${_diasSueldoTxt} día(s) ($${Math.round(_payShare).toLocaleString()}), necesitas $${_targetRate.toLocaleString()} (faltan $${_gapAmount.toLocaleString()}). Sugiere $${_idealRate.toLocaleString()} y negocia.`
               : `To cover your costs and your pay for ${_diasSueldoTxt} day(s) ($${Math.round(_payShare).toLocaleString()}), you need $${_targetRate.toLocaleString()} ($${_gapAmount.toLocaleString()} short). Counter at $${_idealRate.toLocaleString()} and negotiate.`;
