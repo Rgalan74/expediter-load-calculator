@@ -490,6 +490,16 @@ function renderHistoryTable() {
         fuelCost: load.fuelCost || 0
       };
 
+      // Prueba de fijos por dia: $/hora real de la carga (manejo + paradas +
+      // carga/descarga + tiempo extra registrado) y los extras cobrados
+      let _realHora = '';
+      if (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled() && safeLoad.totalMiles > 0) {
+        const _m = Number(safeLoad.totalMiles);
+        const _h = _m / 60 + Math.floor(_m / 300) * 0.5 + 2 + (Number(load.extraHours) || 0);
+        const _xp = Number(load.extraPay) || 0;
+        _realHora = `<div style="font-size:11px;opacity:.75">~$${Math.round(Number(safeLoad.netProfit) / _h)}/h${_xp > 0 ? ` · +$${Math.round(_xp)} extra` : ''}${Number(load.extraHours) > 0 ? ` · +${Number(load.extraHours)} h` : ''}</div>`;
+      }
+
 
       return `
  <tr class="bg-blue-50 hover:bg-blue-100 transition-colors">
@@ -500,7 +510,7 @@ function renderHistoryTable() {
  <td class="px-4 py-3 text-sm border-b border-blue-100 whitespace-nowrap">${safeLoad.companyName}</td>
  <td class="px-4 py-3 text-sm border-b border-blue-100 whitespace-nowrap">${safeLoad.totalMiles.toLocaleString()}</td>
  <td class="px-4 py-3 text-sm border-b border-blue-100 whitespace-nowrap">$${formatAmount(safeLoad.rpm)}</td>
- <td class="px-4 py-3 text-sm border-b border-blue-100 whitespace-nowrap">$${formatAmount(safeLoad.totalCharge)}</td>
+ <td class="px-4 py-3 text-sm border-b border-blue-100 whitespace-nowrap">$${formatAmount(safeLoad.totalCharge)}${_realHora}</td>
  <td class="px-4 py-3 text-sm border-b border-blue-100 flex gap-2 whitespace-nowrap">
  <button class="text-blue-600 hover:text-blue-800 font-medium" onclick="editLoad('${safeLoad.id}')">${window.i18n?.t('history.btn_edit') || 'Edit'}</button>
  <button class="text-red-600 hover:text-red-800 font-medium" onclick="deleteLoad('${safeLoad.id}')">${window.i18n?.t('history.btn_delete') || 'Delete'}</button>
