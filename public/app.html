@@ -2624,6 +2624,33 @@
             </div>
           </div>
 
+          <!-- Extras de esta carga (lo que pasó después: espera, layover...). Prueba de fijos por día -->
+          <div id="editExtrasWrap" style="display:none" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-3">
+              <p class="text-sm font-semibold" data-i18n="edit_modal.extras_title">Extras for this load (what happened after quoting)</p>
+            </div>
+            <div>
+              <label for="editExtraReason" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="edit_modal.extras_reason">Reason</label>
+              <select id="editExtraReason" class="border border-gray-300 rounded px-3 py-2 w-full">
+                <option value="" data-i18n="edit_modal.extras_none">None</option>
+                <option value="wait" data-i18n="edit_modal.extras_wait">Waiting / detention</option>
+                <option value="layover" data-i18n="edit_modal.extras_layover">Layover</option>
+                <option value="next_day" data-i18n="edit_modal.extras_next_day">Delivered next day</option>
+                <option value="extra_stop" data-i18n="edit_modal.extras_stop">Extra stop</option>
+                <option value="other" data-i18n="edit_modal.extras_other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="editExtraPay" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="edit_modal.extras_pay">Agreed extra pay ($)</label>
+              <input type="number" id="editExtraPay" step="0.01" min="0" placeholder="0" class="border border-gray-300 rounded px-3 py-2 w-full">
+            </div>
+            <div>
+              <label for="editExtraHours" class="block text-sm font-medium text-gray-700 mb-1" data-i18n="edit_modal.extras_hours">Extra time lost (hours)</label>
+              <input type="number" id="editExtraHours" step="0.5" min="0" placeholder="0" class="border border-gray-300 rounded px-3 py-2 w-full">
+              <p class="text-xs text-gray-500 mt-1" data-i18n="edit_modal.extras_hours_hint">Only the time you lost, not hours you would sleep anyway.</p>
+            </div>
+          </div>
+
           <!-- Company & notes -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -2762,7 +2789,7 @@
   <script src="js/upgrade-modal.js?v=1.0.0"></script>
 
   <script src="js/userPlans.js?v=1.2.0"></script>
-  <script src="js/history.js?v=2.1.0"></script>
+  <script src="js/history.js?v=2.1.1"></script>
 
   <!-- 💰 Finances modules - Load in order (refactored) -->
   <script src="js/finances-core.js?v=2.0.0"></script>
