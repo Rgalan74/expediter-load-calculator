@@ -375,6 +375,16 @@ function estimateTripDays(miles) {
 }
 window.estimateTripDays = estimateTripDays;
 
+// Dias que ocupa la carga para los FIJOS POR DIA y la meta por dia: misma regla
+// de horas, pero minimo medio dia (una carga corta no ocupa un dia entero).
+function fixedDaysForLoad(miles) {
+  const pr = getVehicleProfile() || {};
+  const speed = Number(pr.speedAvg) || 60;
+  const hoursPerDay = Number(pr.horasManejoPorDia) || 10;
+  const m = Math.max(0, Number(miles) || 0);
+  return Math.max(0.5, (m / speed + Math.floor(m / 300) * 0.5) / hoursPerDay);
+}
+
 // Tipo de combustible del usuario (por defecto segun su vehiculo).
 function getUserFuelType() {
   const p = window.currentUser?.profileData || {};
@@ -481,13 +491,14 @@ function calculateTotalExpenses(totalMiles, tolls = 0, route = null) {
   const tripDays = miles > 0 ? estimateTripDays(miles) : 0;
   const foodCost = miles * (Number(costs.comida) || 0) + foodPerDay * tripDays;
   let fixedCosts = miles * (Number(costs.costosFijos) || 0);
-  let fixedMode = 'mile', fixedPerDay = 0, fixedDayCost = 0;
+  let fixedMode = 'mile', fixedPerDay = 0, fixedDayCost = 0, fixedDays = 0;
   if (miles > 0 && fixedPerDayEnabled()) {
     const monthly = configFixedMonthly();
     const included = fixedPerMileIncluded(costs);
     if (monthly > 0 && included !== null) {
       fixedPerDay = monthly / 30;
-      fixedDayCost = fixedPerDay * tripDays;
+      fixedDays = fixedDaysForLoad(miles);
+      fixedDayCost = fixedPerDay * fixedDays;
       fixedCosts = miles * Math.max(0, (Number(costs.costosFijos) || 0) - included) + fixedDayCost;
       fixedMode = 'day';
     }
@@ -504,6 +515,7 @@ function calculateTotalExpenses(totalMiles, tolls = 0, route = null) {
     fixedMode,
     fixedPerDay,
     fixedDayCost,
+    fixedDays,
     tolls,
     fuelRoute,
     // Costo por milla de ESTA carga sin peajes (umbrales del panel)
@@ -1501,7 +1513,7 @@ function showDecisionPanel(calculationData = {}) {
   // los mismos dias con los que se cargaron los fijos (en vez del margen %)
   const _expDia = Number(totalMiles) > 0 ? calculateTotalExpenses(totalMiles, 0, window._lastLoadRoute) : null;
   const _metaDiaActiva = !!(_expDia && _expDia.fixedMode === 'day');
-  if (_metaDiaActiva) _diasSueldo = Math.max(1, _expDia.tripDays);
+  if (_metaDiaActiva) _diasSueldo = _expDia.fixedDays;
   const _diasSueldoTxt = String(Math.round(_diasSueldo * 10) / 10);
   const _payShare = (_metaDiaActiva ? dailyProfitGoal() : getOwnerPayPerDay()) * _diasSueldo;
   const _payPerMile = (_payShare > 0 && totalMiles > 0) ? _payShare / totalMiles : 0;
@@ -1715,7 +1727,7 @@ function showDecisionPanel(calculationData = {}) {
     const _isEs = (window.i18n?.currentLang || 'en') === 'es';
     _cpmNoteEl.textContent = `${_text} · $${(_exp.costPerMile || _info.cpm).toFixed(3)}/mi ${_isEs ? 'en esta carga' : 'on this load'}`;
     if (_exp.fixedMode === 'day') {
-      const _d = Math.round(_exp.tripDays * 10) / 10;
+      const _d = Math.round(_exp.fixedDays * 10) / 10;
       _cpmNoteEl.textContent += _isEs
         ? ` · Fijos por día (prueba): $${_exp.fixedPerDay.toFixed(0)}/día × ${_d} días = $${_exp.fixedDayCost.toFixed(0)}`
         : ` · Fixed per day (test): $${_exp.fixedPerDay.toFixed(0)}/day × ${_d} days = $${_exp.fixedDayCost.toFixed(0)}`;
