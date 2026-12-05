@@ -752,7 +752,12 @@ RESPONSE FORMAT:
     //  - Ruta en una línea ("Dallas, TX - Memphis, TN") o en líneas con etiqueta
     //    ("Pickup: Dallas, TX" / "Delivery: Memphis, TN").
     function parseLoadBoardText(text) {
-        const t = String(text || '').replace(/\r/g, '').trim();
+        // El chat de Lex junta las líneas pegadas en una sola: se vuelve a cortar
+        // antes de cada etiqueta ("PU: … DEL: … Miles: …" -> una por línea)
+        const t = String(text || '').replace(/\r/g, '')
+            .replace(/[ \t]+(?=(?:pick\s*up|pickup|pu|del(?:ivery)?|drop(?:\s*off)?|origin|origen|destination|destino|dest|shipper|consignee|entrega|recogida|loaded\s+miles|total\s+miles|miles|millas|mileage|rate|total\s*pay|pay|tarifa|pago|dh|deadhead|empty|vac[ií]as|weight|peso|date|fecha)\s*:)/gi, '\n')
+            .replace(/[ \t]+(?=(?:PU|DEL|DH|Pick\s*up|Pickup|Delivery)\b)/g, '\n')
+            .trim();
         if (t.length < 15) return null;
 
         const num = s => parseFloat(String(s).replace(/,/g, ''));
@@ -936,8 +941,21 @@ RESPONSE FORMAT:
     const originalHandler = window.handleLexChatMessage;
 
     window.handleLexChatMessage = async function (messageText) {
-        const text = (messageText || '').trim();
+        let text = (messageText || '').trim();
         if (!text) return;
+
+        // "sí" a "¿Analizo esta carga?" (tras pegar una oferta) -> pedir el análisis
+        // de la carga que quedó en la calculadora
+        const _pendiente = window._lexPendingLoadAnalysis;
+        window._lexPendingLoadAnalysis = 0;
+        if (_pendiente && Date.now() - _pendiente < 15 * 60 * 1000 && text.length <= 30 &&
+            /^(?:s[ií]+|yes|yeah|yep|ok(?:ay)?|dale|claro|sure|please|por\s*favor|anal[ií]za(?:la)?|analyze(?:\s*it)?|hazlo|do\s*it)(?![a-z])/i.test(text)) {
+            const _es = (window.i18n?.currentLang || 'en') === 'es';
+            text = _es
+                ? 'Analiza la carga activa que acabo de pegar en la calculadora, con las cifras del panel, y dame tu recomendación.'
+                : 'Analyze the active load I just pasted into the calculator, using the panel figures, and give me your recommendation.';
+            messageText = text;
+        }
 
         // Detectar texto pegado de load board — llenar calculadora sin gastar tokens
         const loadBoardData = parseLoadBoardText(text);
@@ -967,6 +985,7 @@ RESPONSE FORMAT:
             if (!loadBoardData.deadhead) parts.push(isEs ? '🔄 Deadhead: **0** (no venía en la oferta; ponlo si manejas vacío hasta el pickup)' : '🔄 Deadhead: **0** (not in the offer; enter it if you drive empty to pickup)');
             if (faltan.length) parts.push(isEs ? `⚠️ Falta: **${faltan.join(', ')}**. Complétalo en la calculadora.` : `⚠️ Missing: **${faltan.join(', ')}**. Fill it in the calculator.`);
 
+            window._lexPendingLoadAnalysis = Date.now();
             const msg = isEs
                 ? `He detectado una carga y llenado la calculadora:\n\n${parts.join('\n')}\n\n¿Analizo esta carga para ti?`
                 : `I detected a load and filled the calculator:\n\n${parts.join('\n')}\n\nShould I analyze this load for you?`;
