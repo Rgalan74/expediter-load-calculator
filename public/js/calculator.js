@@ -375,15 +375,34 @@ function estimateTripDays(miles) {
 }
 window.estimateTripDays = estimateTripDays;
 
-// Dias que ocupa la carga para los FIJOS POR DIA y la meta por dia: misma regla
-// de horas, pero minimo medio dia (una carga corta no ocupa un dia entero).
-function fixedDaysForLoad(miles) {
+// TIEMPO DE LA CARGA (prueba de fijos por dia, 2026-12-05): un solo calculo de
+// horas y dias para fijos, meta, $/dia, $/hora, panel y Comparar.
+//   horas = manejo con carga (Google si es coherente; si no, millas / velocidad)
+//         + manejo vacio hasta el pickup (millas vacias / velocidad)
+//         + paradas (30 min cada 300 mi) + carga y descarga (1 h + 1 h)
+//   dias  = horas / horas de trabajo por dia (minimo medio dia), o los dias que
+//           el usuario escriba en "Dias de la carga" (citas, esperas).
+const LOAD_HANDLING_HOURS = 2;
+function loadTimeModel(miles) {
   const pr = getVehicleProfile() || {};
   const speed = Number(pr.speedAvg) || 60;
   const hoursPerDay = Number(pr.horasManejoPorDia) || 10;
   const m = Math.max(0, Number(miles) || 0);
-  return Math.max(0.5, (m / speed + Math.floor(m / 300) * 0.5) / hoursPerDay);
+  const dh = Math.min(m, Math.max(0, Number(document.getElementById('deadheadMiles')?.value) || 0));
+  const loaded = m - dh;
+  const gH = (window.routeDuration && window.routeDuration.totalSeconds > 0) ? window.routeDuration.totalSeconds / 3600 : 0;
+  const gSpeed = gH > 0 ? loaded / gH : 0;
+  const useGoogle = gSpeed >= 35 && gSpeed <= 80;
+  const driveLoaded = useGoogle ? gH : loaded / speed;
+  const driveEmpty = dh / speed;
+  const stops = Math.floor(m / 300) * 0.5;
+  const hours = driveLoaded + driveEmpty + stops + LOAD_HANDLING_HOURS;
+  const override = Number(document.getElementById('loadDaysOverride')?.value) || 0;
+  const days = override > 0 ? override : Math.max(0.5, hours / hoursPerDay);
+  return { hours, days, override: override > 0, driveLoaded, driveEmpty, stops, handling: LOAD_HANDLING_HOURS, useGoogle, hoursPerDay };
 }
+window.loadTimeModel = loadTimeModel;
+function fixedDaysForLoad(miles) { return loadTimeModel(miles).days; }
 
 // Tipo de combustible del usuario (por defecto segun su vehiculo).
 function getUserFuelType() {
@@ -452,6 +471,14 @@ function fixedPerDayEnabled() {
 }
 window.fixedPerDayEnabled = fixedPerDayEnabled;
 
+// Campo "Dias de la carga": solo visible con la prueba de fijos por dia
+function showLoadDaysField() {
+  const w = document.getElementById('loadDaysWrap');
+  if (w) w.style.display = fixedPerDayEnabled() ? '' : 'none';
+}
+document.addEventListener('DOMContentLoaded', showLoadDaysField);
+setTimeout(showLoadDaysField, 1500);
+
 // Meta de ganancia limpia por dia de la carga (con fijos por dia). Ejemplo $250;
 // en la prueba se cambia con app.html?metaDia=250 (se guarda en este dispositivo).
 try {
@@ -491,13 +518,14 @@ function calculateTotalExpenses(totalMiles, tolls = 0, route = null) {
   const tripDays = miles > 0 ? estimateTripDays(miles) : 0;
   const foodCost = miles * (Number(costs.comida) || 0) + foodPerDay * tripDays;
   let fixedCosts = miles * (Number(costs.costosFijos) || 0);
-  let fixedMode = 'mile', fixedPerDay = 0, fixedDayCost = 0, fixedDays = 0;
+  let fixedMode = 'mile', fixedPerDay = 0, fixedDayCost = 0, fixedDays = 0, fixedHours = 0;
   if (miles > 0 && fixedPerDayEnabled()) {
     const monthly = configFixedMonthly();
     const included = fixedPerMileIncluded(costs);
     if (monthly > 0 && included !== null) {
       fixedPerDay = monthly / 30;
       fixedDays = fixedDaysForLoad(miles);
+      fixedHours = loadTimeModel(miles).hours;
       fixedDayCost = fixedPerDay * fixedDays;
       fixedCosts = miles * Math.max(0, (Number(costs.costosFijos) || 0) - included) + fixedDayCost;
       fixedMode = 'day';
@@ -516,6 +544,7 @@ function calculateTotalExpenses(totalMiles, tolls = 0, route = null) {
     fixedPerDay,
     fixedDayCost,
     fixedDays,
+    fixedHours,
     tolls,
     fuelRoute,
     // Costo por milla de ESTA carga sin peajes (umbrales del panel)
@@ -1505,7 +1534,7 @@ function showDecisionPanel(calculationData = {}) {
     ? window.routeDuration.totalSeconds / 3600
     : 0;
   const _googleSpeed = _googleHours > 0 ? totalMiles / _googleHours : 0;
-  const _horasSueldo = (_googleSpeed >= 35 && _googleSpeed <= 80)
+  let _horasSueldo = (_googleSpeed >= 35 && _googleSpeed <= 80)
     ? _googleHours + calcularTiempoReal(totalMiles, _vp.speedAvg).paradas * 0.5
     : _horasViaje;
   let _diasSueldo = Math.max(1, _horasSueldo / _vp.horasManejoPorDia);
@@ -1513,7 +1542,7 @@ function showDecisionPanel(calculationData = {}) {
   // los mismos dias con los que se cargaron los fijos (en vez del margen %)
   const _expDia = Number(totalMiles) > 0 ? calculateTotalExpenses(totalMiles, 0, window._lastLoadRoute) : null;
   const _metaDiaActiva = !!(_expDia && _expDia.fixedMode === 'day');
-  if (_metaDiaActiva) _diasSueldo = _expDia.fixedDays;
+  if (_metaDiaActiva) { _diasSueldo = _expDia.fixedDays; _horasSueldo = _expDia.fixedHours; }
   const _diasSueldoTxt = String(Math.round(_diasSueldo * 10) / 10);
   const _payShare = (_metaDiaActiva ? dailyProfitGoal() : getOwnerPayPerDay()) * _diasSueldo;
   const _payPerMile = (_payShare > 0 && totalMiles > 0) ? _payShare / totalMiles : 0;
@@ -1689,7 +1718,10 @@ function showDecisionPanel(calculationData = {}) {
 
     // Badge de tiempo estimado - use real duration from Google Maps if available
     let estimatedTime;
-    if (window.routeDuration && window.routeDuration.hours !== undefined) {
+    if (_metaDiaActiva) {
+      // Prueba: horas totales de la carga (manejo + vacio + paradas + carga/descarga)
+      estimatedTime = `${Math.floor(_horasSueldo)}h ${String(Math.round((_horasSueldo % 1) * 60)).padStart(2, '0')}m · ${_diasSueldoTxt} ${(window.i18n?.currentLang || 'en') === 'es' ? 'días' : 'days'}`;
+    } else if (window.routeDuration && window.routeDuration.hours !== undefined) {
       // Use real duration from Google Maps
       estimatedTime = `${window.routeDuration.hours}h ${window.routeDuration.minutes}m`;
     } else {
@@ -1824,7 +1856,9 @@ function showDecisionPanel(calculationData = {}) {
 
   // Tiempo y paradas - use real duration from Google Maps if available
   let estimatedTime;
-  if (window.routeDuration && window.routeDuration.hours !== undefined) {
+  if (_metaDiaActiva) {
+    estimatedTime = `${Math.floor(_horasSueldo)}h ${String(Math.round((_horasSueldo % 1) * 60)).padStart(2, '0')}m`;
+  } else if (window.routeDuration && window.routeDuration.hours !== undefined) {
     estimatedTime = `${window.routeDuration.hours}h ${window.routeDuration.minutes}m`;
   } else {
     const _estH = totalMiles / _vp.speedAvg;
@@ -3196,7 +3230,7 @@ function clearForm() {
     'loadedMiles', 'deadheadMiles',
     'rpm', 'rate', 'price', 'totalCharge', // posibles variantes
     'tolls', 'otherCosts', 'detention',
-    'loadNumber', 'companyName', 'notes'
+    'loadNumber', 'companyName', 'notes', 'loadDaysOverride'
   ];
 
   fields.forEach(id => {
