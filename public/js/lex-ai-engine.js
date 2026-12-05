@@ -248,7 +248,7 @@ Your decision for THIS load is the panel's (${d.decision}); you may advise how t
         } catch (e) { }
 
         // CPM real desde CPMEngine
-        let cpm = p.avgCPM || p.currentCosts?.total || 0.55;
+        let cpm = p.avgCPM || p.currentCosts?.total || 0.70;
         try {
             const cpmResult = await window.CPMEngine.getCPM();
             if (cpmResult?.cpm) cpm = cpmResult.cpm;

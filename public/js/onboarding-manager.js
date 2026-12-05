@@ -206,7 +206,7 @@ class OnboardingManager {
             // Defaults de vehículo (basados en industria)
             vehicle: {
                 type: 'Cargo Van',
-                mpg: 18,
+                mpg: 16,
                 fuelPrice: 3.50,
                 isDefault: true
             },
@@ -214,21 +214,23 @@ class OnboardingManager {
             // Defaults de costos
             costs: {
                 // Variable costs (per mile)
-                fuelCost: 0.19,        // $3.50/gal ÷ 18 MPG
-                maintenanceCost: 0.12,
-                insuranceCost: 0.08,
-                depreciationCost: 0.10,
-                otherCost: 0.06,
-                totalCPM: 0.55,
+                // Valores de ejemplo de una cargo van real (2026-12). El promedio
+                // anterior ($0.55) se quedaba corto en seguro y pago de la van.
+                fuelCost: 0.22,        // $3.50/gal ÷ 16 MPG
+                maintenanceCost: 0.05,
+                insuranceCost: 0.20,
+                depreciationCost: 0.15,
+                otherCost: 0.08,
+                totalCPM: 0.70,
 
                 // Fixed costs (monthly)
-                insuranceMonthly: 350,
-                paymentMonthly: 600,
+                insuranceMonthly: 1000,
+                paymentMonthly: 900,
                 maintenanceMonthly: 200,
                 phoneData: 80,
                 accounting: 50,
                 otherMonthly: 100,
-                totalFixedMonthly: 1380,
+                totalFixedMonthly: 2330,
 
                 isDefault: true
             },
@@ -341,8 +343,8 @@ class OnboardingManager {
         if (this.isEstablishedUser()) {
             // Solo mostrar warning si REALMENTE está usando valores default exactos
             const hasDefaultVehicle = this.userProfile.vehicle?.type === 'Cargo Van' &&
-                this.userProfile.vehicle?.mpg === 18;
-            const hasDefaultCPM = this.userProfile.costs?.totalCPM === 0.55;
+                [18, 16].includes(this.userProfile.vehicle?.mpg);
+            const hasDefaultCPM = [0.55, 0.70].includes(this.userProfile.costs?.totalCPM);
             const hasDefaultProfile = this.userProfile.preferences?.operatorProfile === 'not_set';
 
             // Solo si tiene TODOS los defaults exactos
@@ -574,7 +576,7 @@ class OnboardingManager {
             `;
         } else {
             // Configuración personalizada
-            const cpm = this.userProfile.costs?.totalCPM || 0.55;
+            const cpm = this.userProfile.costs?.totalCPM || 0.70;
             indicator.innerHTML = `
                 <div class="sls-cfg-status sls-cfg-custom" style="background: rgba(76, 175, 80, 0.15); border-left: 4px solid #4CAF50; padding: 0.75rem 1.25rem; margin-bottom: 1.5rem; border-radius: 0.75rem; font-size: 0.875rem; color: #1b5e20; box-shadow: 0 2px 8px rgba(76, 175, 80, 0.1);">
                     <div style="display: flex; align-items: center; gap: 0.5rem;">

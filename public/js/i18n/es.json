@@ -79,7 +79,7 @@
     "cpm_switch_notice": "Desde ahora usamos tus gastos reales: tu costo por milla pasó de ${{from}} a ${{to}}.",
     "after_pay_label": "Después de tu sueldo",
     "cpm_source_config": "Costo por milla: estimado de tu Configuración",
-    "cpm_source_default": "Costo por milla: promedio de industria — configura tus costos",
+    "cpm_source_default": "⚠️ Costo por milla de EJEMPLO, no el tuyo — pon tus costos en Configuración para que el veredicto sea exacto",
     "load_saved_success": "✅ Carga guardada exitosamente",
     "load_saved_error": "❌ Error guardando la carga. Intenta de nuevo.",
     "limit_reached": "Límite mensual de cargas alcanzado. Mejora tu plan para guardar más.",

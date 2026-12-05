@@ -397,7 +397,7 @@ const CPMEngine = {
       source = 'config';
     } else {
       // Sin configuración — usar promedio de industria
-      cpm = configCosts?.TOTAL ?? 0.55;
+      cpm = configCosts?.TOTAL ?? 0.70;
       label = 'Estimado de industria — configura tu perfil';
       source = 'default';
     }
