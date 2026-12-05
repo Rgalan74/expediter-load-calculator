@@ -606,6 +606,7 @@
     "label_min_rpm": "Minimum RPM ($)",
     "label_target_rpm": "Target RPM ($)",
     "label_target_profit": "Target Profit Margin (%)",
+    "label_daily_goal": "Daily Profit Goal ($)",
     "label_owner_pay": "Your monthly pay ($)",
     "owner_pay_hint": "Optional. What you need to take home each month. It is split per working day: each load must cover its costs plus your pay for the days it takes. If set, it replaces the target margin in the accept/reject signal.",
     "label_work_days": "Working days per month",
@@ -1857,6 +1858,7 @@
     "min_rate_hint": "Minimum rate you accept. Leave it at 0 if you do not want a minimum.",
     "monthly_miles_hint": "Monthly miles goal",
     "profit_target_hint": "Net profit target",
+    "daily_goal_hint": "Net profit you want per day a load takes. It must also cover days without loads.",
     "vehicle_type_ph": "Enter vehicle type",
     "business_name_ph": "Your LLC"
   }
