@@ -2780,43 +2780,7 @@ function updateProfitabilityStatus(margin) {
 }
 
 
-function clearForm() {
-  debugLog('Limpiando formulario...');
-
-  const fields = ['origin', 'destination', 'loadedMiles', 'deadheadMiles', 'rpm', 'tolls', 'otherCosts', 'loadNumber', 'companyName', 'notes'];
-  fields.forEach(function (id) {
-    const el = document.getElementById(id);
-    if (el) el.value = '';
-  });
-
-  const resultIds = ['tripMiles', 'baseIncome', 'additionalCosts', 'totalCharge', 'operatingCost', 'fuelCost', 'maintenanceCost', 'tollsCost', 'otherCost', 'totalExpenses', 'netProfit', 'profitPerMile', 'profitMargin', 'actualRPM', 'tripDays', 'fuelStops', 'estimatedTime', 'profitabilityStatus'];
-  resultIds.forEach(function (id) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = '--';
-  });
-
-  const section = document.getElementById('suggestedPriceSection');
-  if (section) section.style.display = 'none';
-
-  // Limpiar panel de costos reales
-  const realCostPanel = document.getElementById('realCostPanel');
-  if (realCostPanel) realCostPanel.remove();
-
-  // Resetear destinos secuenciales si están activos
-  if (typeof window.resetDestinations === 'function') {
-    window.resetDestinations();
-  }
-
-  debugLog('Formulario limpiado');
-  hideDecisionPanel();
-
-  // Ocultar tambien el cuadro de notas
-  hideNotesBox();
-
-  //IMPORTANTE: Resetear la bandera de Lex para permitir que vuelva a avisar
-  lexNotifiedForCurrentCalc = false;
-}
-
+// (clearForm se define mas abajo, una sola vez)
 
 
 // ========================================
@@ -3251,6 +3215,24 @@ function clearForm() {
   if (typeof window.resetDestinations === 'function') {
     window.resetDestinations();
   }
+  const dest1 = document.getElementById('dest-1-input');
+  if (dest1) dest1.value = '';
+
+  // Quitar el resultado del calculo anterior: panel de decision, precio
+  // sugerido, valores mostrados y datos que leen Lex y "Comparar"
+  ['tripMiles', 'baseIncome', 'additionalCosts', 'operatingCost', 'fuelCost', 'maintenanceCost',
+    'tollsCost', 'otherCost', 'profitPerMile', 'actualRPM', 'tripDays', 'fuelStops',
+    'estimatedTime', 'profitabilityStatus'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.tagName !== 'INPUT') el.textContent = '--';
+  });
+  const suggested = document.getElementById('suggestedPriceSection');
+  if (suggested) suggested.style.display = 'none';
+  document.getElementById('realCostPanel')?.remove();
+  hideDecisionPanel();
+  window._lastDecisionData = null;
+  clearTimeout(window._lexAutoAnalysisTimer);
+  lexNotifiedForCurrentCalc = false;
 
   // Resetear mapa si existe función
   if (typeof resetMap === 'function') {
