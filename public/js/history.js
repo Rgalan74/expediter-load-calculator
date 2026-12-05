@@ -731,6 +731,15 @@ function populateEditForm(load) {
   document.getElementById('editNotes').value = load.notes || '';
   document.getElementById('editRepositionMiles').value = load.repositionMiles || 0;
 
+  // Extras de esta carga (prueba de fijos por dia): visibles solo con la prueba
+  const _xWrap = document.getElementById('editExtrasWrap');
+  if (_xWrap) {
+    _xWrap.style.display = (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled()) ? '' : 'none';
+    document.getElementById('editExtraReason').value = load.extraReason || '';
+    document.getElementById('editExtraPay').value = load.extraPay || '';
+    document.getElementById('editExtraHours').value = load.extraHours || '';
+  }
+
   // Actualizar cálculos iniciales (si existe la función)
   if (typeof updateEditCalculations === "function") {
     updateEditCalculations();
@@ -754,12 +763,14 @@ function updateEditCalculations() {
   let rpm = readEditRpm();
   let totalCharge = parseFloat(document.getElementById('editTotalCharge')?.value) || 0;
   const tolls = parseFloat(document.getElementById('editTolls')?.value) || 0;
-  const otherCosts = parseFloat(document.getElementById('editOtherCosts')?.value) || 0;
+  // Ingresos extra = cargos extra al cliente + pago extra acordado despues (espera, layover...)
+  const otherCosts = (parseFloat(document.getElementById('editOtherCosts')?.value) || 0) +
+    (parseFloat(document.getElementById('editExtraPay')?.value) || 0);
 
   const totalMiles = loadedMiles + deadheadMiles;
 
   // Usar el último campo editado para decidir
-  if (lastEditedField === 'editRpm' && totalMiles > 0) {
+  if (['editRpm', 'editOtherCosts', 'editExtraPay'].includes(lastEditedField) && totalMiles > 0) {
     totalCharge = (rpm * totalMiles) + otherCosts;
     document.getElementById('editTotalCharge').value = totalCharge.toFixed(2);
   }
@@ -802,7 +813,8 @@ function setupEditModalCalculations() {
     'editRpm',
     'editTotalCharge',
     'editTolls',
-    'editOtherCosts'
+    'editOtherCosts',
+    'editExtraPay'
   ];
 
   fieldsToWatch.forEach(fieldId => {
@@ -837,6 +849,11 @@ async function saveEditedLoad() {
     let totalCharge = parseFloat(document.getElementById('editTotalCharge')?.value) || 0;
     const tolls = parseFloat(document.getElementById('editTolls')?.value) || 0;
     const otherCosts = parseFloat(document.getElementById('editOtherCosts')?.value) || 0;
+    // Extras de esta carga: el pago extra es ingreso, como los cargos extra
+    const extraReason = document.getElementById('editExtraReason')?.value || '';
+    const extraPay = Math.max(0, parseFloat(document.getElementById('editExtraPay')?.value) || 0);
+    const extraHours = Math.max(0, parseFloat(document.getElementById('editExtraHours')?.value) || 0);
+    const incomeExtra = otherCosts + extraPay;
     const repositionMiles = parseFloat(document.getElementById('editRepositionMiles')?.value) || 0;
 
     const companyName = document.getElementById('editCompanyName')?.value.trim() || '';
@@ -853,11 +870,11 @@ async function saveEditedLoad() {
     // Cobro = tarifa (rpm x millas) + otros (cargos extra al cliente, ingreso).
     // Tolls = gasto. Misma formula que calculate() y saveLoad() en calculator.js.
     if (lastEditedField === 'editRpm' && totalMiles > 0) {
-      totalCharge = (rpm * totalMiles) + otherCosts;
+      totalCharge = (rpm * totalMiles) + incomeExtra;
     } else if (lastEditedField === 'editTotalCharge' && totalMiles > 0) {
-      rpm = (totalCharge - otherCosts) / totalMiles;
+      rpm = (totalCharge - incomeExtra) / totalMiles;
     } else if (rpm > 0 && totalMiles > 0) {
-      totalCharge = (rpm * totalMiles) + otherCosts;
+      totalCharge = (rpm * totalMiles) + incomeExtra;
     }
 
     // Costos y ganancias — usar CPM real del usuario
@@ -894,6 +911,9 @@ async function saveEditedLoad() {
       totalCharge,
       tolls,
       otherCosts,
+      // Solo se escriben si el usuario uso la seccion de extras
+      ...((extraReason || extraPay || extraHours || currentEditingLoad.extraPay || currentEditingLoad.extraHours)
+        ? { extraReason, extraPay, extraHours } : {}),
       repositionMiles,
       operatingCost,
       fuelCost,
