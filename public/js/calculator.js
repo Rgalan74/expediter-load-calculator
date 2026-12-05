@@ -615,9 +615,17 @@ async function loadUserExitStats() {
     // Peajes que el usuario pago en cada ruta (aprobado 2026-11-24): el mas
     // reciente por par de ciudades y por par de estados, para sugerirlo.
     const tollsByCity = {}, tollsByStates = {};
+    // Extras que pasaron en cada destino (espera, layover, entrega al dia siguiente)
+    const extrasByCity = {}, extrasByState = {};
     let miles = 0, revenue = 0;
     snap.forEach(doc => {
       const d = doc.data();
+      if (d.destination && (d.extraReason || Number(d.extraPay) > 0 || Number(d.extraHours) > 0)) {
+        const rec = { reason: d.extraReason || 'other', pay: Number(d.extraPay) || 0, hours: Number(d.extraHours) || 0, date: d.date || '', destination: d.destination };
+        (extrasByCity[_routeCity(d.destination)] = extrasByCity[_routeCity(d.destination)] || []).push(rec);
+        const sdx = d.destinationState || (typeof window.getStateCode === 'function' ? window.getStateCode(d.destination) : '');
+        if (sdx) (extrasByState[sdx] = extrasByState[sdx] || []).push(rec);
+      }
       const t = Number(d.tolls) || 0;
       if (t > 0 && d.origin && d.destination) {
         const rec = { tolls: t, date: d.date || '', origin: d.origin, destination: d.destination };
@@ -642,6 +650,7 @@ async function loadUserExitStats() {
     Object.values(byState).forEach(e => { e.avgRPM = e.revenue / e.miles; e.avgMiles = e.miles / e.loads; });
     window._userExitStats = { byState, avgRPM: miles > 0 ? revenue / miles : 0, loads: snap.size };
     window._userRouteTolls = { byCity: tollsByCity, byStates: tollsByStates };
+    window._userDestExtras = { byCity: extrasByCity, byState: extrasByState };
   } catch (e) {
     debugLog('loadUserExitStats:', e);
   }
@@ -666,6 +675,23 @@ function userRouteToll(origin, destination, originState, destinationState) {
   return parecida ? { ...parecida, exact: false } : null;
 }
 window.userRouteToll = userRouteToll;
+
+// Extras que pasaron antes al entregar en este destino (misma ciudad o, si no, mismo estado)
+function userDestExtras(destination, destinationState) {
+  const x = window._userDestExtras;
+  if (!x || !destination) return null;
+  const city = x.byCity[_routeCity(destination)];
+  const list = city || (destinationState ? x.byState[destinationState] : null);
+  if (!list || !list.length) return null;
+  const sorted = list.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const hrs = sorted.filter(r => r.hours > 0);
+  return {
+    exact: !!city, count: sorted.length, last: sorted[0],
+    avgHours: hrs.length ? hrs.reduce((s, r) => s + r.hours, 0) / hrs.length : 0,
+    paidCount: sorted.filter(r => r.pay > 0).length
+  };
+}
+window.userDestExtras = userDestExtras;
 
 // Boton "Usar $X" del panel: pone el peaje sugerido en el campo y recalcula
 window.useSuggestedTolls = function (amount) {
@@ -2117,6 +2143,34 @@ function showDecisionPanel(calculationData = {}) {
           html += `<div class="decision-info-block">
           <div class="decision-info-label">🛣️ ${_esP ? 'Peajes de esta ruta' : 'Tolls on this route'}</div>
           <div class="decision-info-text">${lineas.join('<br>')}</div>${boton}
+        </div>`;
+        }
+      }
+
+      // Extras que pasaron antes en este destino (prueba de fijos por dia)
+      if (fixedPerDayEnabled()) {
+        const _xd = userDestExtras(destination, destinationState);
+        if (_xd) {
+          const _esX = (window.i18n?.currentLang || 'en') === 'es';
+          const _escX = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+          const _motivo = {
+            wait: _esX ? 'tuviste espera' : 'you had to wait',
+            layover: _esX ? 'tuviste layover' : 'you had a layover',
+            next_day: _esX ? 'entregaste al día siguiente' : 'you delivered the next day',
+            extra_stop: _esX ? 'hubo una parada extra' : 'there was an extra stop',
+            other: _esX ? 'hubo un extra' : 'there was an extra'
+          }[_xd.last.reason] || (_esX ? 'hubo un extra' : 'there was an extra');
+          const _lugar = _xd.exact ? _escX(String(_xd.last.destination).replace(/,\s*(USA|United States)$/i, '')) : _escX(destinationState);
+          const _pago = _xd.last.pay > 0 ? (_esX ? `; te pagaron <strong>$${Math.round(_xd.last.pay)}</strong> extra` : `; you were paid <strong>$${Math.round(_xd.last.pay)}</strong> extra`) : (_esX ? '; no te pagaron extra' : '; no extra pay');
+          const _horas = _xd.last.hours > 0 ? (_esX ? ` y perdiste ${_xd.last.hours} h` : ` and lost ${_xd.last.hours} h`) : '';
+          let _txt = _esX ? `La última vez en <strong>${_lugar}</strong> ${_motivo}${_pago}${_horas}${_xd.last.date ? ` (${_escX(_xd.last.date)})` : ''}.`
+                          : `Last time in <strong>${_lugar}</strong> ${_motivo}${_pago}${_horas}${_xd.last.date ? ` (${_escX(_xd.last.date)})` : ''}.`;
+          if (_xd.count > 1) _txt += _esX ? `<br>${_xd.count} veces con extras allí${_xd.avgHours ? `, ${Math.round(_xd.avgHours * 10) / 10} h perdidas de promedio` : ''}.`
+                                          : `<br>${_xd.count} times with extras there${_xd.avgHours ? `, ${Math.round(_xd.avgHours * 10) / 10} h lost on average` : ''}.`;
+          _txt += _esX ? '<br>Si esperas lo mismo, súmalo en <strong>Días de la carga</strong>.' : '<br>If you expect the same, add it in <strong>Load days</strong>.';
+          html += `<div class="decision-info-block">
+          <div class="decision-info-label">⏳ ${_esX ? 'Ojo con este destino' : 'Watch this destination'}</div>
+          <div class="decision-info-text">${_txt}</div>
         </div>`;
         }
       }
