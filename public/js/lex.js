@@ -920,7 +920,16 @@ window.openLexChatModal = function () {
         ? `${saludo} 👋 — ${mesNombre}: **${loadsSnap.size} cargas**, $${ingresos.toFixed(0)} en ingresos.${tendenciaLine}${rachaText}\n\n¿Tienes una carga para evaluar o en qué te ayudo?`
         : `${saludo} 👋 — ${mesNombre}: **${loadsSnap.size} loads**, $${ingresos.toFixed(0)} revenue.${tendenciaLine}${rachaText}\n\nDo you have a load to evaluate, or how can I help?`;
 
-      if (typeof appendLexMessage === 'function') appendLexMessage(msg);
+      // Marcador del mes (prueba de fijos por dia): fijos cubiertos / faltan
+      let trackerLine = '';
+      try {
+        if (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled() &&
+            typeof window.computeMonthTracker === 'function') {
+          trackerLine = window.monthTrackerText(await window.computeMonthTracker(), isEs);
+        }
+      } catch (_e) { /* opcional */ }
+
+      if (typeof appendLexMessage === 'function') appendLexMessage(trackerLine ? `${msg}\n\n${trackerLine}` : msg);
       _populateMiNegocioActions(isEs, null);
 
       // Briefing semanal una vez por semana
