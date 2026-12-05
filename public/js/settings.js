@@ -591,10 +591,14 @@ function applyConfigurationToForm(config) {
         if (_dpgWrap) {
             _dpgWrap.style.display = (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled()) ? '' : 'none';
         }
-        // Con la meta por dia, el margen % no decide el veredicto: se oculta (el valor se conserva)
-        const _tpWrap = document.getElementById('targetProfit')?.closest('div');
-        if (_tpWrap) {
-            _tpWrap.style.display = (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled()) ? 'none' : '';
+        // Con la meta por dia, el margen % no decide el veredicto: solo colorea
+        // el mapa de Zonas (decision de Ricardo, 2026-12-05)
+        const _tpLabel = document.querySelector('label[for="targetProfit"]');
+        if (_tpLabel && typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled()) {
+            _tpLabel.removeAttribute('data-i18n');
+            _tpLabel.textContent = (window.i18n?.currentLang || 'en') === 'es'
+                ? 'Margen % (solo para colorear el mapa de Zonas)'
+                : 'Margin % (only to color the Zones map)';
         }
 
         let fieldsLoaded = 0;
