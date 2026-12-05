@@ -41,6 +41,8 @@
     "rate_placeholder": "e.g. 850",
     "miles_label": "Loaded Miles",
     "miles_placeholder": "e.g. 650",
+    "load_days_label": "Load days (optional)",
+    "load_days_hint": "Only if there is an appointment or waiting time. Empty = automatic.",
     "deadhead_label": "Deadhead Miles",
     "deadhead_placeholder": "e.g. 45",
     "load_type_label": "Load Type",

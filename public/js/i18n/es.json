@@ -41,6 +41,8 @@
     "rate_placeholder": "ej. 850",
     "miles_label": "Millas Cargadas",
     "miles_placeholder": "ej. 650",
+    "load_days_label": "Días de la carga (opcional)",
+    "load_days_hint": "Solo si hay cita o espera. Vacío = automático.",
     "deadhead_label": "Millas en Vacío",
     "deadhead_placeholder": "ej. 45",
     "load_type_label": "Tipo de Carga",

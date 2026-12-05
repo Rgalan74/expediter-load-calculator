@@ -654,6 +654,13 @@
                     <span class="text-blue-600 text-sm ml-1">mi</span>
                   </div>
                 </div>
+                <!-- Días de la carga (opcional; solo con la prueba de fijos por día) -->
+                <div id="loadDaysWrap" style="display:none">
+                  <label for="loadDaysOverride" class="block text-base font-medium mb-2" data-i18n="calculator.load_days_label">Load days (optional)</label>
+                  <input type="number" id="loadDaysOverride" step="0.5" min="0" placeholder="auto"
+                    onchange="window.calculate && window.calculate()" class="border p-3 w-full rounded-lg text-base">
+                  <p class="text-xs mt-1" style="opacity:.7" data-i18n="calculator.load_days_hint">Only if there is an appointment or waiting time. Empty = automatic.</p>
+                </div>
               </div>
             </div>
 
@@ -2724,7 +2731,7 @@
   <script src="js/settings.js?v=20261205b"></script>
   <script src="js/weather-client.js?v=weather1"></script>
   <script src="js/fuel-prices.js?v=2"></script>
-  <script src="js/calculator.js?v=2.8.6"></script>
+  <script src="js/calculator.js?v=2.8.7"></script>
   <script src="js/month-tracker.js?v=20261205"></script>
   <script src="js/compare-offers.js?v=20261205d"></script>
   <script src="js/custom-categories.js?v=20261121a"></script>
