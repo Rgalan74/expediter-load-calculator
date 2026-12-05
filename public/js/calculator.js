@@ -1719,6 +1719,18 @@ function showDecisionPanel(calculationData = {}) {
   if (quickRPM) quickRPM.textContent = `$${actualRPM.toFixed(2)}`;
   if (quickNetProfit) quickNetProfit.textContent = `$${Math.round(netProfit).toLocaleString()}`;
   if (quickMargin) quickMargin.textContent = `${margin.toFixed(1)}%`;
+  // Prueba de fijos por dia: la tarjeta de margen pasa a $/hora (el margen % ya no decide)
+  {
+    const _qmLbl = document.getElementById('quickMarginLabel');
+    const _es = (window.i18n?.currentLang || 'en') === 'es';
+    if (_metaDiaActiva) {
+      if (quickMargin) quickMargin.textContent = `$${Math.round(_gananciaHora)}`;
+      if (_qmLbl) { _qmLbl.removeAttribute('data-i18n'); _qmLbl.textContent = _es ? '$/HORA' : '$/HOUR'; }
+    } else if (_qmLbl && !_qmLbl.hasAttribute('data-i18n')) {
+      _qmLbl.setAttribute('data-i18n', 'calculator.profit_margin_label');
+      _qmLbl.textContent = window.i18n?.t('calculator.profit_margin_label') || 'Margin';
+    }
+  }
   if (quickProfitPerMile) quickProfitPerMile.textContent = _usd2(profitPerMile);
 
   // ========== CREAR BADGES DINÁMICOS ==========
@@ -1854,7 +1866,9 @@ function showDecisionPanel(calculationData = {}) {
     _detailsEl.setAttribute('data-profit-per-mile', profitPerMile.toFixed(2));
     _detailsEl.setAttribute('data-margin', margin.toFixed(1));
     _detailsEl.setAttribute('data-ganancia-dia', Math.round(_gananciaDia));
-    _detailsEl.textContent = `${_usd2(profitPerMile)}/mi • ${margin.toFixed(1)}% ${_marginWord} • ~$${Math.round(_gananciaDia)}/${window.i18n?.t('calculator.per_day_short') || 'day'}`;
+    _detailsEl.textContent = _metaDiaActiva
+      ? `${_usd2(profitPerMile)}/mi • ~$${Math.round(_gananciaDia)}/${window.i18n?.t('calculator.per_day_short') || 'day'}`
+      : `${_usd2(profitPerMile)}/mi • ${margin.toFixed(1)}% ${_marginWord} • ~$${Math.round(_gananciaDia)}/${window.i18n?.t('calculator.per_day_short') || 'day'}`;
     // Prueba de fijos por dia: lo que deja por hora de viaje (manejo + paradas)
     if (_metaDiaActiva && _gananciaHora !== 0) {
       _detailsEl.textContent += ` • ~$${Math.round(_gananciaHora)}/${(window.i18n?.currentLang || 'en') === 'es' ? 'hora' : 'hour'}`;

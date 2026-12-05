@@ -257,6 +257,17 @@ Your decision for THIS load is the panel's (${d.decision}); you may advise how t
         const avgRPM = p.avgRPM || 0;
         const totalLoads = p.totalLoads || 0;
         const targetProfitPct = (userConfig.targetProfit || 20) / 100;
+        // Prueba de fijos por dia: el objetivo es la META POR DIA, no el margen %
+        const _metaMode = typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled();
+        const _meta = _metaMode && typeof window.dailyProfitGoal === 'function' ? window.dailyProfitGoal() : 0;
+        const objetivoEs = _metaMode
+            ? `Meta de ganancia por día: $${_meta} (objetivo de cada carga = costo + $${_meta} × días que ocupa)`
+            : `Margen objetivo: ${(targetProfitPct * 100).toFixed(0)}%`;
+        const objetivoEn = _metaMode
+            ? `Daily profit goal: $${_meta} (each load's target = cost + $${_meta} × days it takes)`
+            : `Target profit margin: ${(targetProfitPct * 100).toFixed(0)}%`;
+        const metaPalabraEs = _metaMode ? 'su meta por día' : 'su margen objetivo';
+        const metaPalabraEn = _metaMode ? 'their daily goal' : 'their target margin';
 
         // Thresholds dinamicos — igual que getDecisionInteligente
         const targetRPM_margen = cpm / (1 - targetProfitPct);
@@ -389,14 +400,14 @@ IMPORTANTE: Tienes datos financieros REALES del conductor en la sección CONTEXT
 PERFIL REAL DEL CONDUCTOR:
 - CPM real (costo por milla): $${cpm.toFixed(3)}/mi
 - RPM promedio histórico: ${avgRPM > 0 ? '$' + avgRPM.toFixed(3) + '/mi' : 'sin datos todavía'}
-- Margen objetivo: ${(targetProfitPct * 100).toFixed(0)}%
+- ${objetivoEs}
 - Cargas registradas: ${totalLoads}
 ${costsText}
 
 UMBRALES DE DECISIÓN DE ESTE CONDUCTOR:
 - RECHAZA si el RPM es MENOR que $${cpm.toFixed(3)} (no cubre su costo: pierde dinero)
-- EVALÚA CON CUIDADO si el RPM está entre $${cpm.toFixed(3)} y $${acceptThreshold.toFixed(3)} (cubre el costo pero no llega a su margen objetivo: conviene negociar)
-- ACEPTA si el RPM es IGUAL O MAYOR que $${acceptThreshold.toFixed(3)} (cubre el costo y su margen objetivo)
+- EVALÚA CON CUIDADO si el RPM está entre $${cpm.toFixed(3)} y $${acceptThreshold.toFixed(3)} (cubre el costo pero no llega a ${metaPalabraEs}: conviene negociar)
+- ACEPTA si el RPM es IGUAL O MAYOR que $${acceptThreshold.toFixed(3)} (cubre el costo y ${metaPalabraEs})
 - Compara número contra número antes de decidir (por ejemplo, $0.73 es MAYOR que $0.61).
 
 HISTORIAL POR ESTADO (${totalLoads} cargas reales):
@@ -434,14 +445,14 @@ IMPORTANT: You have the driver's REAL financial data in the FINANCIAL CONTEXT se
 DRIVER REAL PROFILE:
 - Real CPM (cost per mile): $${cpm.toFixed(3)}/mi
 - Historical average RPM: ${avgRPM > 0 ? '$' + avgRPM.toFixed(3) + '/mi' : 'no data yet'}
-- Target profit margin: ${(targetProfitPct * 100).toFixed(0)}%
+- ${objetivoEn}
 - Registered loads: ${totalLoads}
 ${costsText}
 
 THIS DRIVER'S DECISION THRESHOLDS:
 - REJECT if RPM is LOWER than $${cpm.toFixed(3)} (does not cover their cost: losing money)
-- EVALUATE CAREFULLY if RPM is between $${cpm.toFixed(3)} and $${acceptThreshold.toFixed(3)} (covers cost but misses their target margin: worth negotiating)
-- ACCEPT if RPM is EQUAL TO OR HIGHER than $${acceptThreshold.toFixed(3)} (covers cost and their target margin)
+- EVALUATE CAREFULLY if RPM is between $${cpm.toFixed(3)} and $${acceptThreshold.toFixed(3)} (covers cost but misses ${metaPalabraEn}: worth negotiating)
+- ACCEPT if RPM is EQUAL TO OR HIGHER than $${acceptThreshold.toFixed(3)} (covers cost and ${metaPalabraEn})
 - Compare number against number before deciding (for example, $0.73 is HIGHER than $0.61).
 
 STATE HISTORY (${totalLoads} real loads):
