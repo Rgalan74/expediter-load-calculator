@@ -1534,7 +1534,10 @@ function showDecisionPanel(calculationData = {}) {
   const _cpmCarga = _cpm + _tollsPerMile;
   const _acceptCarga = _acceptThreshold + _tollsPerMile;
   const _midCarga = _midThreshold + _tollsPerMile;
-  const _gananciaDia = Math.max(0, netProfit) / _diasInvertidos;
+  // Con la prueba de fijos por dia, los mismos dias de la meta (no redondeados)
+  const _diasGanancia = _metaDiaActiva ? Math.max(1, _diasSueldo) : _diasInvertidos;
+  const _gananciaDia = Math.max(0, netProfit) / _diasGanancia;
+  const _gananciaHora = _horasSueldo > 0 ? netProfit / _horasSueldo : 0;
   const _lowDailyProfit = _gananciaDia < _vp.minDailyProfit;
 
   // Short-hop filter — trap zones raise the minimum (you're still stuck there after)
@@ -1775,6 +1778,10 @@ function showDecisionPanel(calculationData = {}) {
     _detailsEl.setAttribute('data-margin', margin.toFixed(1));
     _detailsEl.setAttribute('data-ganancia-dia', Math.round(_gananciaDia));
     _detailsEl.textContent = `${_usd2(profitPerMile)}/mi • ${margin.toFixed(1)}% ${_marginWord} • ~$${Math.round(_gananciaDia)}/${window.i18n?.t('calculator.per_day_short') || 'day'}`;
+    // Prueba de fijos por dia: lo que deja por hora de viaje (manejo + paradas)
+    if (_metaDiaActiva && _gananciaHora !== 0) {
+      _detailsEl.textContent += ` • ~$${Math.round(_gananciaHora)}/${(window.i18n?.currentLang || 'en') === 'es' ? 'hora' : 'hour'}`;
+    }
   }
 
   // Linea aparte: lo que queda despues del sueldo del dueño (si lo configuro).
@@ -1786,7 +1793,7 @@ function showDecisionPanel(calculationData = {}) {
       const _label = _metaDiaActiva
         ? ((window.i18n?.currentLang || 'en') === 'es' ? `Frente a tu meta de $${dailyProfitGoal().toFixed(0)}/día` : `Vs your $${dailyProfitGoal().toFixed(0)}/day goal`)
         : (window.i18n?.t('calculator.after_pay_label') || 'After your pay');
-      const _amount = _afterPay >= 0 ? `$${_afterPay.toFixed(2)}` : `-$${Math.abs(_afterPay).toFixed(2)}`;
+      const _amount = _afterPay >= 0 ? `${_metaDiaActiva ? '+' : ''}$${_afterPay.toFixed(2)}` : `-$${Math.abs(_afterPay).toFixed(2)}`;
       const _daysWord = (window.i18n?.currentLang || 'en') === 'es' ? 'día(s)' : 'day(s)';
       _afterPayEl.textContent = `${_label} (${_diasSueldoTxt} ${_daysWord}, $${_payShare.toFixed(0)}): ${_amount}`;
       _afterPayEl.style.display = '';
