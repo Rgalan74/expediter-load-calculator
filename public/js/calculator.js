@@ -3232,6 +3232,7 @@ function clearForm() {
   hideDecisionPanel();
   window._lastDecisionData = null;
   clearTimeout(window._lexAutoAnalysisTimer);
+  if (typeof window.compareOffersClear === 'function') window.compareOffersClear();
   lexNotifiedForCurrentCalc = false;
 
   // Resetear mapa si existe función
