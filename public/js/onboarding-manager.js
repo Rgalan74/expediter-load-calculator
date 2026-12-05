@@ -218,19 +218,19 @@ class OnboardingManager {
                 // anterior ($0.55) se quedaba corto en seguro y pago de la van.
                 fuelCost: 0.22,        // $3.50/gal ÷ 16 MPG
                 maintenanceCost: 0.05,
-                insuranceCost: 0.20,
-                depreciationCost: 0.15,
-                otherCost: 0.08,
-                totalCPM: 0.70,
+                insuranceCost: 0.18,
+                depreciationCost: 0.13,
+                otherCost: 0.07,
+                totalCPM: 0.65,
 
                 // Fixed costs (monthly)
                 insuranceMonthly: 1000,
-                paymentMonthly: 900,
+                paymentMonthly: 800,
                 maintenanceMonthly: 200,
                 phoneData: 80,
                 accounting: 50,
                 otherMonthly: 100,
-                totalFixedMonthly: 2330,
+                totalFixedMonthly: 2230,
 
                 isDefault: true
             },
@@ -344,7 +344,7 @@ class OnboardingManager {
             // Solo mostrar warning si REALMENTE está usando valores default exactos
             const hasDefaultVehicle = this.userProfile.vehicle?.type === 'Cargo Van' &&
                 [18, 16].includes(this.userProfile.vehicle?.mpg);
-            const hasDefaultCPM = [0.55, 0.70].includes(this.userProfile.costs?.totalCPM);
+            const hasDefaultCPM = [0.55, 0.65].includes(this.userProfile.costs?.totalCPM);
             const hasDefaultProfile = this.userProfile.preferences?.operatorProfile === 'not_set';
 
             // Solo si tiene TODOS los defaults exactos
@@ -576,7 +576,7 @@ class OnboardingManager {
             `;
         } else {
             // Configuración personalizada
-            const cpm = this.userProfile.costs?.totalCPM || 0.70;
+            const cpm = this.userProfile.costs?.totalCPM || 0.65;
             indicator.innerHTML = `
                 <div class="sls-cfg-status sls-cfg-custom" style="background: rgba(76, 175, 80, 0.15); border-left: 4px solid #4CAF50; padding: 0.75rem 1.25rem; margin-bottom: 1.5rem; border-radius: 0.75rem; font-size: 0.875rem; color: #1b5e20; box-shadow: 0 2px 8px rgba(76, 175, 80, 0.1);">
                     <div style="display: flex; align-items: center; gap: 0.5rem;">

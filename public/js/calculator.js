@@ -24,8 +24,8 @@ const DEFAULT_COSTS = {
   combustible: 0.22,   // $3.50/gal ÷ 16 MPG
   mantenimiento: 0.05, // aceite, gomas, frenos, reparaciones
   comida: 0,     // eliminado — no aplica como costo operativo
-  costosFijos: 0.43,  // seguro + pago de la van + teléfono + otros, por milla
-  TOTAL: 0.70
+  costosFijos: 0.38,  // seguro + pago de la van + teléfono + otros, por milla
+  TOTAL: 0.65
 };
 
 // Getter dinámico para usar los costos actuales del usuario.
@@ -62,7 +62,7 @@ function getConfigCosts() {
     comida = _costNum(costs.hospedaje) ?? 0;
     costosFijos = _costNum(costs.costosFijos) ?? 0;
   } else if (defFuel !== null && defFuel > 0) {
-    // Esquema B — perfil default del onboarding (valores de ejemplo: $0.70/mi; perfiles antiguos $0.55)
+    // Esquema B — perfil default del onboarding (valores de ejemplo: $0.65/mi; perfiles antiguos $0.55)
     combustible = defFuel;
     mantenimiento = _costNum(costs.maintenanceCost) ?? 0;
     comida = 0;

@@ -111,7 +111,7 @@ function getLoadHistory() {
         // CALCULAR CAMPOS FALTANTES BASADOS EN MILLAS
         const totalMiles = Number(data.totalMiles || data.miles || ((data.loaded || 0) + (data.deadhead || data.deadheadMiles || 0)));
         // Costo por milla activo (el mismo de la calculadora); fallback a Configuración
-        const userCPM  = window.TU_COSTO_REAL?.TOTAL || window.currentUser?.costs?.totalCPM || 0.70;
+        const userCPM  = window.TU_COSTO_REAL?.TOTAL || window.currentUser?.costs?.totalCPM || 0.65;
         const userFuel = window.TU_COSTO_REAL?.combustible || window.currentUser?.costs?.combustible || window.currentUser?.costs?.fuelCost || 0.195;
         const operatingRate = data.operatingRate || (userCPM - userFuel);  // solo costos no-combustible
         const fuelRate = data.fuelRate || userFuel;
@@ -776,7 +776,7 @@ function updateEditCalculations() {
   const _route = typeof window.loadRouteStates === 'function'
     ? { states: window.loadRouteStates(document.getElementById('editOrigin')?.value || '', document.getElementById('editDestination')?.value || '') } : null;
   const _exp = typeof window.calculateTotalExpenses === 'function' ? window.calculateTotalExpenses(totalMiles, tolls, _route) : null;
-  const cpm = Number(window.TU_COSTO_REAL?.TOTAL || costs.totalCPM || 0.70);
+  const cpm = Number(window.TU_COSTO_REAL?.TOTAL || costs.totalCPM || 0.65);
   const fuelCPM = Number(window.TU_COSTO_REAL?.combustible || costs.combustible || costs.fuelCost || 0.195);
   const fuelCost = _exp ? _exp.fuelCost : totalMiles * fuelCPM;
   const operatingCost = _exp ? _exp.maintenanceCost + _exp.foodCost + _exp.fixedCosts : totalMiles * (cpm - fuelCPM);
@@ -865,7 +865,7 @@ async function saveEditedLoad() {
     const _route = typeof window.loadRouteStates === 'function' ? { states: window.loadRouteStates(origin, destination) } : null;
     if (window.SLSFuelPrices) await window.SLSFuelPrices.load();
     const _exp = typeof window.calculateTotalExpenses === 'function' ? window.calculateTotalExpenses(totalMiles, tolls, _route) : null;
-    const cpm = Number(window.TU_COSTO_REAL?.TOTAL || costs.totalCPM || 0.70);
+    const cpm = Number(window.TU_COSTO_REAL?.TOTAL || costs.totalCPM || 0.65);
     const fuelCPM = Number(window.TU_COSTO_REAL?.combustible || costs.combustible || costs.fuelCost || 0.195);
     // Si no cambian millas, peajes ni ruta, se conservan los costos guardados de la carga
     // (editar empresa, notas o tarifa no debe recalcular con los precios de hoy).
