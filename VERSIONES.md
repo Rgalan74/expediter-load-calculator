@@ -1,6 +1,6 @@
 # Versiones
 
-La **app** y la **web** llevan cada una su propio número, con el formato `X.Y.Z`:
+La **app**, la **web** y la **Academia** llevan cada una su propio número, con el formato `X.Y.Z`:
 
 | Número | Cuándo sube |
 |---|---|
@@ -11,6 +11,7 @@ La **app** y la **web** llevan cada una su propio número, con el formato `X.Y.Z
 ## Dónde se cambia
 
 - **App:** `window.SLS_APP_VERSION` en `public/js/app-version.js`, `"app"` en `public/version.json` y el `?v=` de `app-version.js` en `public/app.html`.
+- **Academia:** `"academy"` en `public/version.json` y el texto `Academia vX.Y.Z` / `Academy vX.Y.Z` (`data-academy-version`) en el pie del hub, los índices de módulo y cada lección.
 - **Web:** `"web"` en `public/version.json` y el texto `Web vX.Y.Z` del pie de página en todas las páginas (`data-web-version`).
 
 Si la versión de `version.json` es más nueva que la cargada, la app muestra el aviso «Hay una versión nueva — Actualizar».
@@ -30,3 +31,6 @@ Si la versión de `version.json` es más nueva que la cargada, la app muestra el
 
 ### Web
 - **1.0.0** — Inicio de la numeración.
+
+### Academia
+- **1.0.0** — Inicio de la numeración. Se quita la capa oscura que oscurecía el menú (y el botón «Ir a la app») en la página principal de la Academia.
