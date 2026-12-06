@@ -59,7 +59,8 @@ function getConfigCosts() {
     // La comida es gasto personal y no entra en el costo por milla (2026-11-23);
     // algunos perfiles viejos aun guardan costs.comida = 0.028. En ese lugar va
     // el hotel por milla del campo "Hotel — Mensual" de Configuracion.
-    comida = _costNum(costs.hospedaje) ?? 0;
+    // Hospedaje fuera de la calculadora (2026-12-06): solo se ve en Finanzas.
+    comida = 0;
     costosFijos = _costNum(costs.costosFijos) ?? 0;
   } else if (defFuel !== null && defFuel > 0) {
     // Esquema B — perfil default del onboarding (valores de ejemplo: $0.65/mi; perfiles antiguos $0.55)
@@ -122,8 +123,8 @@ function getUsersCosts() {
     return {
       combustible: fuel,
       mantenimiento: 0,
-      // Hospedaje: promedio del mes POR MILLA (la comida ya no entra: gasto personal)
-      comida: hasSplit ? Math.max(0, Number(engine.foodLodgingCpm) || 0) : 0,
+      // Hospedaje y comida fuera de la calculadora: solo en Finanzas (2026-12-06)
+      comida: 0,
       costosFijos: perMile,
       comidaPorDia: 0,
       fixedFromConfig: useConfigFixed,
@@ -262,9 +263,10 @@ function renderCpmBreakdown() {
     }
   }
 
-  if (Number(b.foodLodgingTotal) > 0 && Number(b.milesLong) > 0) {
-    addRow(isEs ? `Hospedaje (${money(b.foodLodgingTotal)} ÷ ${Number(b.milesLong).toLocaleString()} mi)` : `Lodging (${money(b.foodLodgingTotal)} ÷ ${Number(b.milesLong).toLocaleString()} mi)`,
-      `$${(Number(b.foodLodgingCpm) || 0).toFixed(3)}/mi`, true);
+  if (Number(b.foodLodgingTotal) > 0) {
+    addNote(isEs
+      ? `Hospedaje (${money(b.foodLodgingTotal)}): no entra en el costo de la carga, porque cambia mucho de un chofer a otro. Lo ves en Finanzas.`
+      : `Lodging (${money(b.foodLodgingTotal)}): not included in the load cost, because it varies a lot between drivers. You see it in Finances.`);
   }
   if (Number(b.foodTotal) > 0) {
     addNote(isEs
@@ -310,11 +312,11 @@ function renderCpmBreakdown() {
     addRow(isEs ? 'Costo por milla de referencia SIN fijos (los fijos van por día)' : 'Reference cost per mile WITHOUT fixed costs (fixed go per day)',
       '$' + Math.max(0, Number(engine.cpm) - (Number(_uc.fixedPerMile) || 0)).toFixed(3) + '/mi', true);
   } else {
-    addRow(isEs ? 'Costo por milla de referencia (hospedaje promediado por milla)' : 'Reference cost per mile (lodging averaged per mile)', '$' + Number(engine.cpm).toFixed(3) + '/mi', true);
+    addRow(isEs ? 'Costo por milla de referencia' : 'Reference cost per mile', '$' + Number(engine.cpm).toFixed(3) + '/mi', true);
   }
   addNote(isEs
-    ? 'En cada carga: gasolina, otros costos y hospedaje por milla + peajes de esa carga.'
-    : 'Per load: fuel, other costs and lodging per mile + that load’s tolls.');
+    ? 'En cada carga: gasolina y otros costos por milla + peajes de esa carga.'
+    : 'Per load: fuel and other per-mile costs + that load’s tolls.');
 
   // Para cuadrar contra Finanzas
   addNote(isEs ? 'Para comparar con Finanzas:' : 'To compare with Finances:');

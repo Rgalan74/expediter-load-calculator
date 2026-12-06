@@ -270,8 +270,9 @@ const CPMEngine = {
     const spanMonths = Math.max(1, (ly - fy) * 12 + (lm - fm) + 1);
 
     const nonFuelCpm = nonFuelTotal / milesLong;
-    // Costo por milla de referencia (Lex, notas): comida/hospedaje convertidos a su promedio por milla.
-    const realCPM = fuelCpm + nonFuelCpm;
+    // Costo por milla de referencia (Lex, notas). El hospedaje NO entra (decision de
+    // Ricardo, 2026-12-06): varia mucho y muchos duermen en la van; se ve solo en Finanzas.
+    const realCPM = fuelCpm + nonFuelCpm - foodLodgingCpm;
     const avgMonthlyMiles = milesLong / activeMonths.length;
 
     debugLog('📊 CPMEngine [REAL]:', {
