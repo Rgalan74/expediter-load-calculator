@@ -611,6 +611,7 @@ function _initMapViaFetch(mapObject) {
 
             // Reemplazar el <object> con el SVG inline
             mapObject.style.display = 'none';
+            mapObject.dataset.inlineFallback = '1';
             container.appendChild(node);
 
             // Re-implementar pintarEstados/interactividad con el nuevo nodo
@@ -891,7 +892,7 @@ function setupResponsiveMapLayout() {
             mapObject.style.setProperty('height', '400px', 'important');
             mapObject.style.maxWidth = 'none';
             mapObject.style.margin = '0 auto';
-            mapObject.style.display = 'block';
+            mapObject.style.display = mapObject.dataset.inlineFallback ? 'none' : 'block';
 
             // Panel lateral debajo en mobile
             panelLateral.style.width = '100%';
@@ -923,7 +924,9 @@ function setupResponsiveMapLayout() {
             mapObject.style.minWidth = '500px';
             mapObject.style.maxWidth = '100%';
             mapObject.style.margin = '';
-            mapObject.style.display = '';
+            // Si el mapa se cargo con el plan B (SVG en linea), el <object> sigue oculto:
+            // mostrarlo dejaba un hueco arriba y el mapa empujado hacia abajo
+            mapObject.style.display = mapObject.dataset.inlineFallback ? 'none' : '';
 
             // Configurar panel lateral (25% del espacio)
             panelLateral.style.flex = '1';
