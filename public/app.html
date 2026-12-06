@@ -853,14 +853,7 @@
                     <ul id="lexReasonsList" style="display:flex;flex-direction:column;gap:0.4rem;"></ul>
                   </div>
                 </div>
-                <!-- Botón Lex -->
-                <div class="mt-3 md:mt-4">
-                  <button onclick="window.openLexChatModal()"
-                    class="w-full font-semibold px-4 py-2.5 rounded-lg transition text-base md:text-lg min-h-[48px]"
-                    style="background:linear-gradient(90deg,#00D9FF,#FF6B35);color:#000;font-weight:700;">
-                    💬 <span data-i18n="lex.title">Chat with Lex</span>
-                  </button>
-                </div>
+                <!-- Botón Lex del panel quitado (2026-12-06): ya está el ícono flotante de Lex -->
                 <!-- Comparar ofertas (prueba de fijos por día) -->
                 <div class="mt-2">
                   <button id="compareOffersBtn" onclick="window.compareOffersAdd && window.compareOffersAdd()" style="display:none;width:100%;min-height:44px;border-radius:0.5rem;border:1px solid rgba(34,211,238,.55);background:transparent;color:#22D3EE;font-weight:700;">
@@ -2276,7 +2269,8 @@
                 <p class="text-xs text-gray-500 mt-1" data-i18n="settings_ui.other_fixed_hint">Phone, internet, etc.</p>
               </div>
 
-              <div>
+              <!-- Hotel mensual: oculto desde 2026-12-06 (el hospedaje solo se ve en Finanzas) -->
+              <div style="display:none">
                 <label for="lodgingMonthly" class="block text-sm font-medium text-gray-700 mb-2" data-i18n="settings.label_lodging">
                   Lodging — Monthly ($)
                 </label>
@@ -2803,18 +2797,18 @@
   <!-- 🍪 Cookie Consent + Analytics (después de config.js para que Firebase esté inicializado) -->
   <script src="js/cookie-consent.js?v=1.2.0"></script>
   <script src="js/analytics-manager.js?v=1.0.0"></script>
-  <script src="js/settings.js?v=2.3.0"></script>
+  <script src="js/settings.js?v=3.0.1"></script>
   <script src="js/settings-tabs.js?v=2.4.0"></script>
   <script src="js/weather-client.js?v=weather1"></script>
   <script src="js/fuel-prices.js?v=2"></script>
-  <script src="js/calculator.js?v=3.0.0"></script>
+  <script src="js/calculator.js?v=3.0.1"></script>
   <script src="js/month-tracker.js?v=2.3.0"></script>
   <script src="js/garage.js?v=2.4.0"></script>
   <script src="js/notifications.js?v=3.0.0"></script>
   <script src="js/compare-offers.js?v=20261205e"></script>
   <script src="js/lex-decide.js?v=20261205c"></script>
   <script src="js/custom-categories.js?v=20261121a"></script>
-  <script src="js/cpm-engine.js?v=20261204"></script>
+  <script src="js/cpm-engine.js?v=3.0.1"></script>
 
   <!-- 🎯 SEQUENTIAL DESTINATIONS - Google Maps Style -->
   <script src="js/sequential-destinations.js?v=1.2.0"></script>
@@ -2830,7 +2824,7 @@
 
   <!-- 📦 Service Worker Registration - Cache strategies -->
   <script src="js/sw-register.js?v=1.0.0"></script>
-  <script src="js/app-version.js?v=3.0.0"></script>
+  <script src="js/app-version.js?v=3.0.1"></script>
 
   <!-- 🗄️ Offline Storage & Sync - IndexedDB + auto-sync -->
   <script src="js/offline-storage.js?v=1.0.0"></script>

@@ -377,7 +377,8 @@ function saveUserConfiguration() {
         const totalFixedMonthly = config.vehiclePayment + config.insurance + config.licenses + config.otherFixed;
         const fixedCPM          = config.monthlyMilesGoal > 0 ? totalFixedMonthly / config.monthlyMilesGoal : 0;
         const lodgingCPM        = config.monthlyMilesGoal > 0 ? config.lodgingMonthly / config.monthlyMilesGoal : 0;
-        const totalCPM          = fuelCostPerMile + variableCPMExFuel + fixedCPM + lodgingCPM;
+        // El hotel ya no entra en el costo por milla (solo Finanzas, 2026-12-06)
+        const totalCPM          = fuelCostPerMile + variableCPMExFuel + fixedCPM;
 
         // Fecha del precio de la gasolina: cambia solo cuando cambia el precio,
         // para que la Calculadora avise si lleva mas de 30 dias sin actualizar.

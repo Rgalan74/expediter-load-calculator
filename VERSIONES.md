@@ -18,6 +18,7 @@ Si la versión de `version.json` es más nueva que la cargada, la app muestra el
 ## Historial
 
 ### App
+- **3.0.1** — El hospedaje sale de la calculadora (solo en Finanzas); se quita el botón de Lex del panel (queda el ícono flotante).
 - **3.0.0** — Activado para todos: método por día (con fijos del mes), meta diaria y $/hora, comparar ofertas, extras de la carga, Zonas nuevas, reportes por día y por semana, cobro por compañía, campanita, Mi garaje y Configuración en pestañas. `?fijosDia=0` vuelve al modo anterior en ese dispositivo.
 - **2.4.0** — Configuración en pestañas (prueba): Vehículo, Costos, Metas y Mi plan, con un solo botón Guardar.
 - **2.3.0** — Preparación para activar (prueba): sin costos fijos del mes el margen % sigue visible y decide, con aviso para llenar los fijos; se quitan las etiquetas "(prueba)".
