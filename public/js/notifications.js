@@ -36,6 +36,11 @@
     const snap = await firebase.firestore().collection('loads')
       .where('userId', '==', uid).where('date', '>=', since).get();
     const today = dayNum(isoDay(new Date()));
+    // Solo para quien usa Cuentas: si nunca marco una carga como pagada, todas
+    // sus cargas viejas saldrian "vencidas" y el aviso no tendria sentido.
+    let usesAccounts = false;
+    snap.forEach(doc => { const l = doc.data(); if (l.paymentStatus === 'paid' || l.actualPaymentDate) usesAccounts = true; });
+    if (!usesAccounts) return [];
     const byCo = {};
     snap.forEach(doc => {
       const l = doc.data();

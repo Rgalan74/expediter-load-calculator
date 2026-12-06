@@ -459,17 +459,18 @@ function routeFuel(route) {
 // el seguro, la van, permisos y otros fijos de Configuracion corren por dia de
 // calendario: fijos del mes / 30 x dias que ocupa la carga. A mitad de mes no se
 // sabe cuantas millas ni cuantos dias se trabajaran, asi que no se usan.
-// Solo se activa en este dispositivo con app.html?fijosDia=1 (?fijosDia=0 lo
-// quita). Sin activar, todo sigue por milla como antes.
+// App v3.0.0 (2026-12-06): ACTIVO PARA TODOS. Para comparar con el modo
+// anterior en un dispositivo: app.html?fijosDia=0 (?fijosDia=1 lo vuelve a activar).
+// El metodo por dia solo se usa si el usuario tiene fijos del mes: perDayActive().
 // ------------------------------------------------------------------
 try {
   const _q = new URLSearchParams(location.search).get('fijosDia');
-  if (_q === '1') localStorage.setItem('sls_fijos_dia', '1');
-  else if (_q === '0') localStorage.removeItem('sls_fijos_dia');
-} catch (e) { /* sin localStorage: queda por milla */ }
+  if (_q === '0') localStorage.setItem('sls_fijos_dia', '0');
+  else if (_q === '1') localStorage.removeItem('sls_fijos_dia');
+} catch (e) { /* sin localStorage: queda activo */ }
 
 function fixedPerDayEnabled() {
-  try { return localStorage.getItem('sls_fijos_dia') === '1'; } catch (e) { return false; }
+  try { return localStorage.getItem('sls_fijos_dia') !== '0'; } catch (e) { return true; }
 }
 window.fixedPerDayEnabled = fixedPerDayEnabled;
 
@@ -502,7 +503,7 @@ window.dailyProfitGoal = dailyProfitGoal;
 function commissionSettings() {
   const none = { dispatchPct: 0, base: 'all', factoringPct: 0, weekly: 0 };
   let on = false;
-  try { on = localStorage.getItem('sls_fijos_dia') === '1'; } catch (e) { on = false; }
+  on = fixedPerDayEnabled();
   if (!on) return none;
   const p = window.currentUser?.profileData || {};
   const clamp = (v, max) => Math.min(max, Math.max(0, Number(v) || 0));
