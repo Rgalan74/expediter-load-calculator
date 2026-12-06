@@ -599,6 +599,7 @@ function _renderCompanyReport(reportContent) {
   if (subtitleEl) subtitleEl.textContent = `${window.i18n?.t('finances.report_period') || 'Period:'} ${periodLabel}`;
 
   debugLog("✅ Reporte por Compañías generado exitosamente");
+  if (_rTestMode()) _appendCompanyPay(filteredLoads);
 }
 
 
@@ -1367,6 +1368,89 @@ function _appendZonePerDay(loads, routes, extractState) {
     <p style="font-size:11px;margin-top:8px;padding:8px;border:1px solid #000;">${es
       ? '⚠ = salir de ese estado paga menos que llegar. Espera = días entre entregar allí y la siguiente carga que sale de ese estado.'
       : '⚠ = leaving that state pays less than arriving. Wait = days between delivering there and the next load leaving that state.'}</p>`);
+}
+
+// Dias entre dos fechas YYYY-MM-DD (por calendario, sin horas)
+function _rDays(a, b) {
+  const p = x => { const m = String(x || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : NaN; };
+  return p(b) - p(a);
+}
+
+// Prueba: cobro por compania — cuanto tardan en pagar, cuanto deben y cuanto deja por dia
+function _appendCompanyPay(periodLoads) {
+  const es = _rEs();
+  const area = document.getElementById('print-area-co');
+  if (!area) return;
+  const varCpm = _rVarCpm();
+  const name = l => (l.companyName || (es ? 'Sin Compañía' : 'No company')).trim();
+  const isPaid = l => l.paymentStatus === 'paid' || !!l.actualPaymentDate;
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const co = {};
+  const get = n => co[n] || (co[n] = { paidN: 0, payDays: 0, aporte: 0, d: 0, h: 0, loads: 0, pend: 0, pendN: 0, venc: 0, vencN: 0 });
+
+  // Del periodo: dias en pagar y lo que deja por dia
+  periodLoads.forEach(l => {
+    const c = get(name(l));
+    c.loads++;
+    const x = _rLoadPerDay(l, varCpm);
+    c.aporte += x.aporte; c.d += x.d; c.h += x.h;
+    if (isPaid(l) && l.actualPaymentDate) {
+      const dd = _rDays(l.date, l.actualPaymentDate);
+      if (Number.isFinite(dd) && dd >= 0 && dd <= 180) { c.paidN++; c.payDays += dd; }
+    }
+  });
+  // A hoy (todas las fechas): lo que falta por cobrar y lo vencido
+  const all = Array.isArray(window._allFinancesRaw) && window._allFinancesRaw.length ? window._allFinancesRaw
+    : (Array.isArray(window.allFinancesData) && window.allFinancesData.length ? window.allFinancesData : periodLoads);
+  all.forEach(l => {
+    if (isPaid(l)) return;
+    const amt = Number(l.totalCharge) || 0;
+    if (amt <= 0) return;
+    const c = get(name(l));
+    c.pend += amt; c.pendN++;
+    if (l.expectedPaymentDate && _rDays(l.expectedPaymentDate, today) > 0) { c.venc += amt; c.vencN++; }
+  });
+
+  const rows = Object.entries(co).filter(([, c]) => c.loads > 0 || c.pendN > 0)
+    .sort(([, a], [, b]) => (b.d > 0 ? b.aporte / b.d : -1e9) - (a.d > 0 ? a.aporte / a.d : -1e9));
+  if (!rows.length) return;
+  const dash = '—';
+  const totPend = rows.reduce((t, [, c]) => t + c.pend, 0);
+  const totVenc = rows.reduce((t, [, c]) => t + c.venc, 0);
+  const allPaid = rows.reduce((t, [, c]) => t + c.paidN, 0);
+  const allPayDays = rows.reduce((t, [, c]) => t + c.payDays, 0);
+
+  area.insertAdjacentHTML('beforeend', `
+    ${_rH3(es ? '💵 COBRO Y GANANCIA POR DÍA POR COMPAÑÍA (prueba)' : '💵 PAYMENT AND PROFIT PER DAY BY COMPANY (test)')}
+    <table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:11px;">
+      <thead><tr>
+        ${_rTh(es ? 'Compañía' : 'Company', 'left')}
+        ${_rTh(es ? 'Días en pagar' : 'Days to pay')}
+        ${_rTh(es ? 'Por cobrar (hoy)' : 'Owed (today)')}
+        ${_rTh(es ? 'Vencido' : 'Overdue')}
+        ${_rTh(es ? 'Deja por día' : 'Per day')}
+        ${_rTh(es ? 'Deja por hora' : 'Per hour')}
+      </tr></thead>
+      <tbody>${rows.map(([n, c]) => `<tr>
+        ${_rTd(n, 'left')}
+        ${_rTd(c.paidN ? `${Math.round(c.payDays / c.paidN)} <span style="font-size:10px">(${c.paidN})</span>` : dash)}
+        ${_rTd(c.pendN ? `${_rMoney(c.pend)} <span style="font-size:10px">(${c.pendN})</span>` : dash)}
+        ${_rTd(c.vencN ? `${_rMoney(c.venc)} <span style="font-size:10px">(${c.vencN})</span>` : dash, 'right', c.vencN > 0)}
+        ${_rTd(c.d > 0 ? _rMoney(c.aporte / c.d) : dash, 'right', true)}
+        ${_rTd(c.h > 0 ? _rMoney(c.aporte / c.h) : dash)}
+      </tr>`).join('')}</tbody>
+      <tfoot><tr style="background-color:#f0f0f0;">
+        ${_rTd('TOTAL', 'left', true)}
+        ${_rTd(allPaid ? String(Math.round(allPayDays / allPaid)) : dash, 'right', true)}
+        ${_rTd(_rMoney(totPend), 'right', true)}
+        ${_rTd(_rMoney(totVenc), 'right', true)}
+        ${_rTd('', 'right')}${_rTd('', 'right')}
+      </tr></tfoot>
+    </table>
+    <p style="font-size:11px;margin-top:8px;padding:8px;border:1px solid #000;">${es
+      ? 'Días en pagar = desde la fecha de la carga hasta el día en que la marcaste como pagada en Cuentas (márcalas el día que te pagan para que sea exacto). Por cobrar y Vencido son a hoy, de todas las fechas. Deja por día / hora = tarifa menos combustible, peajes, costo variable y comisión, entre los días y horas de viaje (sin los fijos). Ordenado por lo que deja por día.'
+      : 'Days to pay = from the load date to the day you marked it paid in Accounts (mark them the day you get paid so it is exact). Owed and Overdue are as of today, all dates. Per day / hour = rate minus fuel, tolls, variable cost and commission, divided by trip days and hours (without fixed costs). Sorted by profit per day.'}</p>`);
 }
 
 function _appendPLPerDay() {
