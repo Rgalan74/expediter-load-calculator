@@ -18,6 +18,7 @@ Si la versión de `version.json` es más nueva que la cargada, la app muestra el
 ## Historial
 
 ### App
+- **2.4.0** — Configuración en pestañas (prueba): Vehículo, Costos, Metas y Mi plan, con un solo botón Guardar.
 - **2.3.0** — Preparación para activar (prueba): sin costos fijos del mes el margen % sigue visible y decide, con aviso para llenar los fijos; se quitan las etiquetas "(prueba)".
 - **2.2.0** — Mi garaje (prueba): recordatorios por millas (según tus cargas) y por fecha, con avisos en la campanita.
 - **2.1.0** — Campanita de avisos (prueba): pago vencido, cómo vas en el mes, sin cargas, bajó tu RPM.

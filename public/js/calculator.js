@@ -2232,7 +2232,7 @@ function showDecisionPanel(calculationData = {}) {
             : (_esF
               ? 'Este veredicto usa tu <strong>margen %</strong>. Pon tus <strong>costos fijos del mes</strong> (van, seguro, licencias) en Configuración y la calculadora usará tu <strong>meta de ganancia por día</strong> y te dirá cuánto te deja por hora.'
               : 'This verdict uses your <strong>margin %</strong>. Enter your <strong>monthly fixed costs</strong> (van, insurance, licenses) in Settings and the calculator will use your <strong>daily profit goal</strong> and show what you make per hour.')}</div>
-          <button type="button" class="btn-secondary" style="margin-top:8px;min-height:36px;padding:0 14px;" onclick="document.querySelector('.tab-link[data-tab=settings]')?.click()">${_esF ? 'Ir a Configuración' : 'Go to Settings'}</button>
+          <button type="button" class="btn-secondary" style="margin-top:8px;min-height:36px;padding:0 14px;" onclick="window.settingsOpenTab ? window.settingsOpenTab('costs') : document.querySelector('.tab-link[data-tab=settings]')?.click()">${_esF ? 'Ir a Configuración' : 'Go to Settings'}</button>
         </div>`;
       }
 

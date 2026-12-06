@@ -9,7 +9,7 @@
  * Al desplegar la app: subir SLS_APP_VERSION aqui, "app" en /version.json
  * y el ?v= de este script en app.html. La web tiene su propia version ("web").
  */
-window.SLS_APP_VERSION = '2.3.0';
+window.SLS_APP_VERSION = '2.4.0';
 
 (function () {
   const V = window.SLS_APP_VERSION;

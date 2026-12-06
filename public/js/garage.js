@@ -121,7 +121,7 @@
     #garageCard .g-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(148,163,184,.15)}
     #garageCard .g-row:last-of-type{border-bottom:0}
     #garageCard .g-ic{font-size:22px;line-height:1.2;width:28px;text-align:center}
-    #garageCard .g-main{flex:1;min-width:0}
+    #garageCard .g-main{flex:1;min-width:0;text-align:left}
     #garageCard .g-name{font-weight:700}
     #garageCard .g-st{font-size:13px;opacity:.85;margin-top:2px}
     #garageCard .g-bar{height:6px;border-radius:3px;background:rgba(148,163,184,.2);margin-top:6px;overflow:hidden}
@@ -150,6 +150,12 @@
     card = document.createElement('div');
     card.id = 'garageCard';
     card.className = 'card-section';
+    // Con pestanas: en Vehiculo, antes de Herramientas
+    const vehPanel = settings.querySelector('.settings-panel[data-panel="vehicle"]');
+    if (vehPanel) {
+      vehPanel.insertBefore(card, vehPanel.lastElementChild);
+      return card;
+    }
     // Antes de los botones de Guardar (ultimo card-section de Configuracion)
     const sections = settings.querySelectorAll('.card-section');
     const last = sections[sections.length - 1];
@@ -284,8 +290,11 @@
 
   // Abrir Configuracion en Mi garaje (desde la campanita)
   function openGarage() {
-    const tab = document.querySelector(".tab-link[data-tab='settings']");
-    if (tab) tab.click(); else if (typeof window.openTab === 'function') window.openTab('settings');
+    if (typeof window.settingsOpenTab === 'function') window.settingsOpenTab('vehicle');
+    else {
+      const tab = document.querySelector(".tab-link[data-tab='settings']");
+      if (tab) tab.click(); else if (typeof window.openTab === 'function') window.openTab('settings');
+    }
     setTimeout(() => { render().then(() => document.getElementById('garageCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }, 400);
   }
 
