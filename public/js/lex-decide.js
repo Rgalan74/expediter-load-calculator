@@ -107,8 +107,26 @@
     if (opts.extra) L.push(es ? `\nLo que cuenta el conductor: "${opts.extra}"` : `\nWhat the driver says: "${opts.extra}"`);
 
     L.push(es
-      ? `\nCÓMO RESPONDER: razona como un expediter con experiencia, no como una fórmula. Compara ESPERAR (días parados × costo por día, lo que suele pagar la salida desde aquí, el día de la semana) con cada OFERTA (lo que deja + cómo queda posicionado en el destino para la siguiente carga). Usa las cifras de arriba, di qué harías y por qué en pocas líneas, y si recomiendas esperar di el mínimo que no debería bajar. La decisión final es del conductor.`
-      : `\nHOW TO ANSWER: reason like an experienced expediter, not a formula. Compare WAITING (idle days × cost per day, what loads out of here usually pay, day of week) with each OFFER (what it nets + how well positioned they end up for the next load). Use the figures above, say what you would do and why in a few lines, and if you recommend waiting, give the minimum they should not go below. The final decision is the driver's.`);
+      ? `\nACLARACIONES:
+- Los datos de "SALEN de" son de cargas que salen de ese estado (lo que importa para la siguiente carga). No los confundas con los "mejores/peores estados" del perfil, que son el RPM al LLEGAR a un estado.
+- El RPM promedio del conductor NO es una meta. Su meta es la ganancia por día de carga indicada arriba.
+- Aquí no repitas el veredicto del panel: tu recomendación es ESPERAR o TOMAR una oferta (A, B…).
+
+CÓMO RESPONDER: razona como un expediter con experiencia, no como una fórmula, usando las cifras de arriba. Máximo 120 palabras, exactamente con este formato:
+**Esperar:** lo que le cuesta (días × costo por día) y qué tan probable es conseguir algo mejor aquí.
+**Tomar [letra]:** lo que deja y cómo queda posicionado para la siguiente carga (una línea por oferta).
+**Yo haría:** la decisión en una frase y el motivo principal.
+**Si esperas, no bajes de:** $X (o "no aplica").`
+      : `\nCLARIFICATIONS:
+- "LEAVING" data are loads that leave that state (what matters for the next load). Do not confuse them with the profile's "best/worst states", which are RPM when ARRIVING in a state.
+- The driver's average RPM is NOT a goal. The goal is the profit per load day shown above.
+- Do not repeat the panel verdict here: your recommendation is WAIT or TAKE an offer (A, B…).
+
+HOW TO ANSWER: reason like an experienced expediter, not a formula, using the figures above. Maximum 120 words, exactly in this format:
+**Wait:** what it costs (days × cost per day) and how likely something better shows up here.
+**Take [letter]:** what it nets and how well positioned it leaves them for the next load (one line per offer).
+**I would:** the decision in one sentence and the main reason.
+**If you wait, don't go below:** $X (or "n/a").`);
     return L.join('\n');
   }
 

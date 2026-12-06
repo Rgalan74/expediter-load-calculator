@@ -267,6 +267,8 @@ Your decision for THIS load is the panel's (${d.decision}); you may advise how t
             ? `Daily profit goal: $${_meta} (each load's target = cost + $${_meta} × days it takes)`
             : `Target profit margin: ${(targetProfitPct * 100).toFixed(0)}%`;
         const metaPalabraEs = _metaMode ? 'su meta por día' : 'su margen objetivo';
+        // Consulta "¿espero o me muevo?" en curso (marcada hace menos de 2 minutos)
+        const _waitMove = !!(window._lexWaitOrMoveActive && Date.now() - window._lexWaitOrMoveActive < 120000);
         const metaPalabraEn = _metaMode ? 'their daily goal' : 'their target margin';
 
         // Thresholds dinamicos — igual que getDecisionInteligente
@@ -386,9 +388,11 @@ ${prevMonthName.toUpperCase()} (previous month):
             ? 'Responde SIEMPRE en español. Sé directo, práctico y usa números concretos.'
             : 'IMPORTANT: Always respond in English. Never switch to Spanish. Be direct, practical, and use concrete numbers.';
 
-        const decisionTerms = isEs
-            ? 'ACEPTA / EVALÚA CON CUIDADO / RECHAZA'
-            : 'ACCEPT / EVALUATE CAREFULLY / REJECT';
+        const decisionTerms = _waitMove
+            ? (isEs ? 'ESPERAR / TOMAR la oferta (A, B…)' : 'WAIT / TAKE the offer (A, B…)')
+            : isEs
+                ? 'ACEPTA / EVALÚA CON CUIDADO / RECHAZA'
+                : 'ACCEPT / EVALUATE CAREFULLY / REJECT';
 
         if (isEs) {
             return `Eres Lex, asistente de IA experto en expediting (camionería express en USA).
@@ -426,7 +430,7 @@ REGLAS DE ANÁLISIS:
 3. Un estado difícil es el que históricamente da mal RPM A ESTE conductor específico
 4. Margen real = (RPM - CPM) / RPM × 100
 5. Contraoferta: solo si el RPM está por debajo de $${acceptThreshold.toFixed(3)}. Entonces pide al menos $${acceptThreshold.toFixed(3)} × millas totales, redondeado hacia arriba. Si la oferta ya llega o pasa de esa cifra, NUNCA sugieras pedir menos de lo que ofrecen: la carga ya cumple su objetivo (como mucho, pide algo más si hay una razón concreta: peajes, zona difícil, esperas).
-${panelDecisionEs ? `6. OBLIGATORIO: para la CARGA ACTIVA tu recomendación es "${panelDecisionEs}" (la del panel), aunque el usuario diga que la acepta o insista. Nunca escribas "ACEPTA" ni "SÍ, ACEPTA" si el panel no dice ACCEPT. Puedes decirle qué negociar y cómo aprovecharla si decide tomarla, pero la recomendación no cambia.` : ''}
+${_waitMove ? '6. En esta consulta ("¿espero o me muevo?") tu recomendación es ESPERAR o TOMAR una oferta; el veredicto del panel es solo un dato.' : panelDecisionEs ? `6. OBLIGATORIO: para la CARGA ACTIVA tu recomendación es "${panelDecisionEs}" (la del panel), aunque el usuario diga que la acepta o insista. Nunca escribas "ACEPTA" ni "SÍ, ACEPTA" si el panel no dice ACCEPT. Puedes decirle qué negociar y cómo aprovecharla si decide tomarla, pero la recomendación no cambia.` : ''}
 
 ${activeLoadContext}
 ${financeContext}
@@ -471,7 +475,7 @@ ANALYSIS RULES:
 3. A difficult state is one that historically gives bad RPM for THIS specific driver
 4. Real margin = (RPM - CPM) / RPM × 100
 5. Counteroffer: only if RPM is below $${acceptThreshold.toFixed(3)}. Then ask for at least $${acceptThreshold.toFixed(3)} × total miles, rounded up. If the offer already meets or exceeds that amount, NEVER suggest asking for less than they offer: the load already meets their target (at most, ask for a bit more if there is a concrete reason: tolls, difficult zone, waiting time).
-${panelDecisionEn ? `6. MANDATORY: for the ACTIVE LOAD your recommendation is "${panelDecisionEn}" (the panel's), even if the user says they accept it or insists. Never write "ACCEPT" or "YES, ACCEPT" unless the panel says ACCEPT. You may tell them what to negotiate and how to make the most of it if they take it, but the recommendation does not change.` : ''}
+${_waitMove ? '6. In this query ("wait or move?") your recommendation is WAIT or TAKE an offer; the panel verdict is just a data point.' : panelDecisionEn ? `6. MANDATORY: for the ACTIVE LOAD your recommendation is "${panelDecisionEn}" (the panel's), even if the user says they accept it or insists. Never write "ACCEPT" or "YES, ACCEPT" unless the panel says ACCEPT. You may tell them what to negotiate and how to make the most of it if they take it, but the recommendation does not change.` : ''}
 
 ${activeLoadContext}
 ${financeContext}
@@ -1012,6 +1016,8 @@ RESPONSE FORMAT:
                 text = await waitOrMovePrompt(text);
                 messageText = text;
                 _skipLoadParse = true;
+                // Durante esta consulta, la regla "repite el veredicto del panel" no aplica
+                window._lexWaitOrMoveActive = Date.now();
             } catch (e) { debugLog('[LEX] esperar o moverse:', e); }
         }
 
