@@ -20,6 +20,40 @@
 // ─── Helper: garantiza que window.financesData/expensesData estén cargados ───
 // Los datos se asignan cuando el usuario abre el subtab 'Resumen'.
 // Si entra directo a 'Reportes', need to load them first.
+// Idioma de los reportes
+const _rEs = () => (window.i18n?.currentLang || 'en') === 'es';
+const _rLoc = () => (_rEs() ? 'es-ES' : 'en-US');
+
+// METODO POR DIA en reportes (prueba ?fijosDia=1, 2026-12-05): mismas reglas que
+// la calculadora y el marcador del mes.
+function _rTestMode() {
+  return typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled();
+}
+// Estado de un lugar ("Miami, FL, USA" -> "FL"; antes salia "USA")
+function _rState(loc) {
+  const g = typeof window.getStateCode === 'function' ? window.getStateCode(loc || '') : '';
+  if (g) return g;
+  const parts = String(loc || '').split(',').map(p => p.trim().toUpperCase()).filter(p => p && p !== 'USA' && p !== 'US');
+  return parts.length ? parts[parts.length - 1] : (_rEs() ? 'Desconocido' : 'Unknown');
+}
+// Otros costos por milla sin combustible ni la parte fija
+function _rVarCpm() {
+  const c = typeof window.getUsersCosts === 'function' ? window.getUsersCosts() : {};
+  const src = typeof window.getActiveCpmInfo === 'function' ? window.getActiveCpmInfo().source : 'default';
+  let fixedIncl = 0;
+  if (src === 'real') fixedIncl = c.fixedFromConfig ? (Number(c.fixedPerMile) || 0) : 0;
+  else if (src === 'config') fixedIncl = Number(c.costosFijos) || 0;
+  return (Number(c.mantenimiento) || 0) + (Number(c.comida) || 0) + Math.max(0, (Number(c.costosFijos) || 0) - fixedIncl);
+}
+// Horas, dias y aporte de una carga guardada
+function _rLoadPerDay(l, varCpm) {
+  const m = Number(l.totalMiles) || 0;
+  const h = m / 60 + Math.floor(m / 300) * 0.5 + 2 + (Number(l.extraHours) || 0);
+  const d = Math.max(0.5, h / 10);
+  const aporte = (Number(l.totalCharge) || 0) - (Number(l.fuelCost) || 0) - (Number(l.tolls) || 0) - m * varCpm - (Number(l.commissionTotal) || 0);
+  return { h, d, aporte };
+}
+
 async function ensureFinancesData() {
   if (window.financesData && window.financesData.length > 0) {
     debugLog('[REPORTS] Datos ya en caché ✅');
@@ -94,7 +128,7 @@ function _renderPLReport(reportContent) {
   const year = document.getElementById("reportYear")?.value || "";
   const month = document.getElementById("reportMonth")?.value || "";
 
-  let periodLabel = "Todos los periodos";
+  let periodLabel = _rEs() ? 'Todos los periodos' : 'All periods';
   if (year && month) {
     const monthNames = {
       "01": window.i18n?.t('common.month_jan')||'January', "02": window.i18n?.t('common.month_feb')||'February', "03": window.i18n?.t('common.month_mar')||'March', "04": window.i18n?.t('common.month_apr')||'April',
@@ -103,7 +137,7 @@ function _renderPLReport(reportContent) {
     };
     periodLabel = `${monthNames[month]} ${year}`;
   } else if (year) {
-    periodLabel = `Año ${year}`;
+    periodLabel = `${_rEs() ? 'Año' : 'Year'} ${year}`;
   }
 
   // Calculos financieros
@@ -153,7 +187,7 @@ function _renderPLReport(reportContent) {
     return;
   }
 
-  const currentDate = new Date().toLocaleDateString('es-ES', {
+  const currentDate = new Date().toLocaleDateString(_rLoc(), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -343,11 +377,8 @@ function _renderPLReport(reportContent) {
   if (subtitleEl) subtitleEl.textContent = `${window.i18n?.t('finances.report_period') || 'Period:'} ${periodLabel}`;
 
   debugLog("✅ Estado de Resultados profesional generado");
+  if (_rTestMode()) _appendPLPerDay();
 }
-
-// ========================================
-// COMPANY REPORT (Revenue by Company)
-// ========================================
 
 function generateCompanyReport() {
   debugLog("🏢 Generando Reporte por Compañías...");
@@ -372,7 +403,7 @@ function _renderCompanyReport(reportContent) {
   const year = document.getElementById("reportYear")?.value || "";
   const month = document.getElementById("reportMonth")?.value || "";
 
-  let periodLabel = "Todos los periodos";
+  let periodLabel = _rEs() ? 'Todos los periodos' : 'All periods';
   if (year && month) {
     const monthNames = {
       "01": window.i18n?.t('common.month_jan')||'January', "02": window.i18n?.t('common.month_feb')||'February', "03": window.i18n?.t('common.month_mar')||'March', "04": window.i18n?.t('common.month_apr')||'April',
@@ -381,7 +412,7 @@ function _renderCompanyReport(reportContent) {
     };
     periodLabel = `${monthNames[month]} ${year}`;
   } else if (year) {
-    periodLabel = `Año ${year}`;
+    periodLabel = `${_rEs() ? 'Año' : 'Year'} ${year}`;
   }
 
   // Agrupar por compañía
@@ -430,7 +461,7 @@ function _renderCompanyReport(reportContent) {
     return;
   }
 
-  const currentDate = new Date().toLocaleDateString('es-ES', {
+  const currentDate = new Date().toLocaleDateString(_rLoc(), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -716,7 +747,7 @@ function _renderExpenseBreakdownReport(reportContent) {
   const year = document.getElementById("reportYear")?.value || "";
   const month = document.getElementById("reportMonth")?.value || "";
 
-  let periodLabel = "Todos los periodos";
+  let periodLabel = _rEs() ? 'Todos los periodos' : 'All periods';
   if (year && month) {
     const monthNames = {
       "01": window.i18n?.t('common.month_jan')||'January', "02": window.i18n?.t('common.month_feb')||'February', "03": window.i18n?.t('common.month_mar')||'March', "04": window.i18n?.t('common.month_apr')||'April',
@@ -725,7 +756,7 @@ function _renderExpenseBreakdownReport(reportContent) {
     };
     periodLabel = `${monthNames[month]} ${year}`;
   } else if (year) {
-    periodLabel = `Año ${year}`;
+    periodLabel = `${_rEs() ? 'Año' : 'Year'} ${year}`;
   }
 
   // Agrupar por categoría
@@ -772,7 +803,7 @@ function _renderExpenseBreakdownReport(reportContent) {
     return;
   }
 
-  const currentDate = new Date().toLocaleDateString('es-ES', {
+  const currentDate = new Date().toLocaleDateString(_rLoc(), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -854,11 +885,11 @@ function _renderExpenseBreakdownReport(reportContent) {
         <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; font-size: 11px;">
           <thead>
             <tr style="background-color: #fff;">
-              <th style="border: 1px solid #000; padding: 8px; text-align: left; font-weight: bold;">Categoría</th>
-              <th style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">Monto Total</th>
-              <th style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">% Total</th>
-              <th style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">Transacciones</th>
-              <th style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">Promedio</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: left; font-weight: bold;">${_rEs() ? 'Categoría' : 'Category'}</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${_rEs() ? 'Monto Total' : 'Total Amount'}</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${_rEs() ? '% Total' : '% of Total'}</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${_rEs() ? 'Transacciones' : 'Transactions'}</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${_rEs() ? 'Promedio' : 'Average'}</th>
             </tr>
           </thead>
           <tbody>
@@ -891,17 +922,17 @@ function _renderExpenseBreakdownReport(reportContent) {
         <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; font-size: 11px;">
           <thead>
             <tr style="background-color: #fff;">
-              <th style="border: 1px solid #000; padding: 8px; text-align: left; font-weight: bold; width: 15%;">Fecha</th>
-              <th style="border: 1px solid #000; padding: 8px; text-align: left; font-weight: bold; width: 55%;">Descripción</th>
-              <th style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold; width: 15%;">Monto</th>
-              <th style="border: 1px solid #000; padding: 8px; text-align: center; font-weight: bold; width: 15%;">Deducible</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: left; font-weight: bold; width: 15%;">${_rEs() ? 'Fecha' : 'Date'}</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: left; font-weight: bold; width: 55%;">${_rEs() ? 'Descripción' : 'Description'}</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold; width: 15%;">${_rEs() ? 'Monto' : 'Amount'}</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: center; font-weight: bold; width: 15%;">${_rEs() ? 'Deducible' : 'Deductible'}</th>
             </tr>
           </thead>
           <tbody>
             ${categories['other'].expenses
         .sort((a, b) => new Date(b.date) - new Date(a.date))
         .map(expense => {
-          const expenseDate = expense.date ? new Date(expense.date).toLocaleDateString('es-ES') : 'N/A';
+          const expenseDate = expense.date ? new Date(expense.date).toLocaleDateString(_rLoc()) : 'N/A';
           const description = expense.description || 'Sin descripción';
           const amount = formatCurrency(expense.amount || 0);
           const deductible = expense.deductible ? '✓' : '—';
@@ -960,7 +991,7 @@ function _renderProfitabilityReport(reportContent) {
   const year = document.getElementById("reportYear")?.value || "";
   const month = document.getElementById("reportMonth")?.value || "";
 
-  let periodLabel = "Todos los periodos";
+  let periodLabel = _rEs() ? 'Todos los periodos' : 'All periods';
   if (year && month) {
     const monthNames = {
       "01": window.i18n?.t('common.month_jan')||'January', "02": window.i18n?.t('common.month_feb')||'February', "03": window.i18n?.t('common.month_mar')||'March', "04": window.i18n?.t('common.month_apr')||'April',
@@ -969,12 +1000,13 @@ function _renderProfitabilityReport(reportContent) {
     };
     periodLabel = `${monthNames[month]} ${year}`;
   } else if (year) {
-    periodLabel = `Año ${year}`;
+    periodLabel = `${_rEs() ? 'Año' : 'Year'} ${year}`;
   }
 
   // Extraer estados de origen y destino
   function extractState(location) {
-    if (!location) return "Desconocido";
+    if (!location) return _rEs() ? "Desconocido" : "Unknown";
+    return _rState(location);
     // Extraer código de estado (últimos 2 caracteres después de la coma)
     const parts = location.split(',');
     if (parts.length >= 2) {
@@ -1034,7 +1066,7 @@ function _renderProfitabilityReport(reportContent) {
     return;
   }
 
-  const currentDate = new Date().toLocaleDateString('es-ES', {
+  const currentDate = new Date().toLocaleDateString(_rLoc(), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -1188,6 +1220,7 @@ function _renderProfitabilityReport(reportContent) {
   const subtitleEl = document.getElementById("reportModalSubtitle");
   if (subtitleEl) subtitleEl.textContent = `${window.i18n?.t('finances.report_period') || 'Period:'} ${periodLabel}`;
 
+  if (_rTestMode()) _appendZonePerDay(filteredLoads, routes, extractState);
   debugLog("✅ Reporte de Rentabilidad por Zona generado exitosamente");
 }
 
@@ -1266,3 +1299,96 @@ window.openReportModal = openReportModal;
 window.closeReportModal = closeReportModal;
 
 debugLog("💰 Reports module loaded successfully");
+
+
+// ---- Prueba: secciones del metodo por dia ----
+const _rTh = (t, al) => `<th style="border: 1px solid #000; padding: 8px; text-align: ${al || 'right'}; font-weight: bold;">${t}</th>`;
+const _rTd = (t, al, b) => `<td style="border: 1px solid #000; padding: 8px; text-align: ${al || 'right'};${b ? ' font-weight: bold;' : ''}">${t}</td>`;
+const _rH3 = t => `<h3 style="font-size: 14px; font-weight: bold; color: #000; margin: 20px 0 12px 0; padding-bottom: 5px; border-bottom: 2px solid #000;">${t}</h3>`;
+const _rMoney = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(Number(n) || 0)).toLocaleString('en-US');
+
+function _appendZonePerDay(loads, routes, extractState) {
+  const es = _rEs();
+  const area = document.getElementById('print-area-profitability');
+  if (!area) return;
+  const varCpm = _rVarCpm();
+  const fixedDay = (typeof window.configFixedMonthly === 'function' ? window.configFixedMonthly() : 0) / 30;
+  // Rutas: ganancia por dia y por hora con fijos por dia
+  const pr = {};
+  loads.forEach(l => {
+    const k = `${extractState(l.origin)} → ${extractState(l.destination)}`;
+    const x = _rLoadPerDay(l, varCpm);
+    const e = pr[k] || (pr[k] = { net: 0, d: 0, h: 0, n: 0 });
+    e.net += x.aporte - fixedDay * x.d; e.d += x.d; e.h += x.h; e.n++;
+  });
+  const rows = Object.entries(pr).map(([k, e]) => ({ k, n: e.n, dia: e.net / e.d, hora: e.net / e.h, net: e.net }))
+    .sort((a, b) => b.dia - a.dia);
+  const tbl = list => `<table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:12px;"><thead><tr>
+    ${_rTh(es ? 'Ruta' : 'Route', 'left')}${_rTh(es ? 'Cargas' : 'Loads')}${_rTh(es ? 'Te dejó' : 'Net')}${_rTh(es ? '$ por día' : '$ per day')}${_rTh(es ? '$ por hora' : '$ per hour')}</tr></thead><tbody>
+    ${list.map(r => `<tr>${_rTd(r.k, 'left', true)}${_rTd(r.n)}${_rTd(_rMoney(r.net))}${_rTd(_rMoney(r.dia), 'right', true)}${_rTd(_rMoney(r.hora))}</tr>`).join('')}</tbody></table>`;
+  // Estados: llegar / salir / espera
+  const st = {};
+  loads.forEach(l => {
+    const m = Number(l.totalMiles) || 0, rev = (Number(l.rpm) > 0 ? Number(l.rpm) * m : Number(l.totalCharge) || 0);
+    if (m <= 0) return;
+    const o = extractState(l.origin), d = extractState(l.destination);
+    (st[o] = st[o] || { om: 0, or: 0, on: 0, am: 0, ar: 0, an: 0, w: 0, wn: 0 }); st[o].om += m; st[o].or += rev; st[o].on++;
+    (st[d] = st[d] || { om: 0, or: 0, on: 0, am: 0, ar: 0, an: 0, w: 0, wn: 0 }); st[d].am += m; st[d].ar += rev; st[d].an++;
+  });
+  const ord = loads.filter(l => l.date).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  for (let i = 0; i + 1 < ord.length; i++) {
+    const a = ord[i], b = ord[i + 1], dst = extractState(a.destination);
+    if (dst !== extractState(b.origin) || !st[dst]) continue;
+    const w = Math.max(0, (Date.parse(b.date) - Date.parse(a.date)) / 86400000 - _rLoadPerDay(a, varCpm).d);
+    if (w <= 10) { st[dst].w += w; st[dst].wn++; }
+  }
+  const sRows = Object.entries(st).filter(([, e]) => e.on + e.an >= 2).sort((a, b) => (b[1].on + b[1].an) - (a[1].on + a[1].an)).slice(0, 15);
+  const v = (r, mi) => mi > 0 ? _rMoney(r / mi * 100).replace(/^\$/, '$').replace(/(\d)(\d{2})$/, '$1.$2') : '—';
+  const rpmTxt = (r, mi) => mi > 0 ? '$' + (r / mi).toFixed(2) : '—';
+  const stTbl = `<table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:12px;"><thead><tr>
+    ${_rTh(es ? 'Estado' : 'State', 'left')}${_rTh(es ? 'Llegar (RPM)' : 'Arrive (RPM)')}${_rTh(es ? 'Salir (RPM)' : 'Leave (RPM)')}${_rTh(es ? 'Espera' : 'Wait')}</tr></thead><tbody>
+    ${sRows.map(([k, e]) => {
+      const trap = e.am > 0 && e.om > 0 && (e.or / e.om) < (e.ar / e.am) * 0.9;
+      return `<tr>${_rTd(k, 'left', true)}${_rTd(`${rpmTxt(e.ar, e.am)} (${e.an})`)}${_rTd(`${rpmTxt(e.or, e.om)}${trap ? ' ⚠' : ''} (${e.on})`, 'right', true)}${_rTd(e.wn ? `${(Math.round(e.w / e.wn * 10) / 10)} ${es ? 'días' : 'days'}` : '—')}</tr>`;
+    }).join('')}</tbody></table>`;
+  void v;
+  area.insertAdjacentHTML('beforeend', `
+    ${_rH3(es ? '📅 MEJORES RUTAS POR DÍA (fijos por día, prueba)' : '📅 BEST ROUTES PER DAY (fixed per day, test)')}${tbl(rows.slice(0, 5))}
+    ${_rH3(es ? '⚠️ PEORES RUTAS POR DÍA' : '⚠️ WORST ROUTES PER DAY')}${tbl(rows.slice(-5).reverse())}
+    ${_rH3(es ? '🗺️ ESTADOS: LLEGAR, SALIR Y ESPERA' : '🗺️ STATES: ARRIVE, LEAVE AND WAIT')}${stTbl}
+    <p style="font-size:11px;margin-top:8px;padding:8px;border:1px solid #000;">${es
+      ? '⚠ = salir de ese estado paga menos que llegar. Espera = días entre entregar allí y la siguiente carga que sale de ese estado.'
+      : '⚠ = leaving that state pays less than arriving. Wait = days between delivering there and the next load leaving that state.'}</p>`);
+}
+
+function _appendPLPerDay() {
+  const es = _rEs();
+  const area = document.getElementById('print-area-pl');
+  if (!area) return;
+  const loads = window.financesData || [];
+  const varCpm = _rVarCpm();
+  const fixedMonthly = typeof window.configFixedMonthly === 'function' ? window.configFixedMonthly() : 0;
+  const month = document.getElementById('reportMonth')?.value || '';
+  const months = month ? 1 : Math.max(1, new Set(loads.map(l => String(l.date || '').slice(0, 7)).filter(Boolean)).size);
+  let aporte = 0, dias = 0, horas = 0;
+  loads.forEach(l => { const x = _rLoadPerDay(l, varCpm); aporte += x.aporte; dias += x.d; horas += x.h; });
+  const fijos = fixedMonthly * months;
+  const ganancia = aporte - fijos;
+  const goal = typeof window.dailyProfitGoal === 'function' ? window.dailyProfitGoal() : 0;
+  const row = (k, v, b) => `<tr>${_rTd(k, 'left', b)}${_rTd(v, 'right', true)}</tr>`;
+  area.insertAdjacentHTML('beforeend', `
+    ${_rH3(es ? '📅 MÉTODO POR DÍA (prueba)' : '📅 PER-DAY METHOD (test)')}
+    <table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:12px;"><tbody>
+      ${row(es ? 'Aporte de las cargas (pago − combustible − peajes − otros por milla − comisiones)' : 'Loads contribution (pay − fuel − tolls − other per mile − fees)', _rMoney(aporte))}
+      ${row(es ? `Fijos del periodo (${_rMoney(fixedMonthly)}/mes × ${months})` : `Fixed costs for the period (${_rMoney(fixedMonthly)}/mo × ${months})`, _rMoney(fijos))}
+      ${row(es ? 'Fijos cubiertos' : 'Fixed costs covered', `${fijos > 0 ? Math.min(100, Math.round(Math.max(0, aporte) / fijos * 100)) : 0}%`)}
+      ${row(es ? 'Ganancia limpia del periodo (estimada con tus costos)' : 'Net profit for the period (estimated with your costs)', _rMoney(ganancia), true)}
+      ${row(es ? 'Días de carga (estimados)' : 'Load days (estimated)', (Math.round(dias * 10) / 10).toString())}
+      ${row(es ? 'Ganancia por día de carga' : 'Profit per load day', dias > 0 ? _rMoney(ganancia / dias) : '—', true)}
+      ${row(es ? 'Ganancia por hora de carga' : 'Profit per load hour', horas > 0 ? _rMoney(ganancia / horas) : '—')}
+      ${goal ? row(es ? 'Tu meta por día' : 'Your daily goal', _rMoney(goal)) : ''}
+    </tbody></table>
+    <p style="font-size:11px;margin-top:8px;padding:8px;border:1px solid #000;">${es
+      ? 'La ganancia por día incluye los días parados, porque los fijos del periodo entran completos. Compárala con tu meta: si está por debajo, necesitas cargas mejores o menos días sin carga.'
+      : 'Profit per day includes idle days, because the period fixed costs are counted in full. Compare it with your goal: if it is lower, you need better loads or fewer idle days.'}</p>`);
+}
