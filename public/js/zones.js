@@ -75,10 +75,21 @@ function getZoneLoadProfit(load) {
     return 0;
 }
 
+// Prueba de fijos por dia activa (?fijosDia=1)
+function zonesTestMode() {
+    return typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled();
+}
+
 // Calcular estadísticas por estado
 function calcularEstadisticas(loads) {
     rpmPorEstado = {};
     resumenPorEstado = {};
+    // Prueba: RPM ponderado (tarifa total / millas), RPM al LLEGAR y dias de espera
+    window._zonesArrive = {};
+    window._zonesWait = {};
+    window._zonesAvgRPM = 0;
+    const _w = {};            // salida ponderada por estado
+    let _allRev = 0, _allMiles = 0;
 
     loads.forEach(load => {
         const originCode = window.getStateCode(load.origin);
@@ -93,6 +104,18 @@ function calcularEstadisticas(loads) {
         }
 
         if (!originCode || isNaN(rpm)) return;
+
+        // Prueba: ponderado por millas (lo mismo que usa el resto de la app)
+        if (miles > 0 && rpm > 0) {
+            const rev = rpm * miles;
+            _allRev += rev; _allMiles += miles;
+            const o = _w[originCode] || (_w[originCode] = { rev: 0, miles: 0 });
+            o.rev += rev; o.miles += miles;
+            if (destCode) {
+                const a = window._zonesArrive[destCode] || (window._zonesArrive[destCode] = { rev: 0, miles: 0, count: 0 });
+                a.rev += rev; a.miles += miles; a.count++;
+            }
+        }
 
         // ✅ Acumular RPM para el mapa y la tabla
         if (!rpmPorEstado[originCode]) rpmPorEstado[originCode] = { total: 0, count: 0 };
@@ -121,6 +144,28 @@ function calcularEstadisticas(loads) {
         rpmPorEstado[code] = data.count > 0 ? (data.total / data.count) : 0;
     });
 
+    // Prueba: RPM de salida = tarifa total / millas (una carga corta de $2.70/mi
+    // ya no pesa igual que una de 1,300 mi), RPM al llegar y espera por estado
+    if (zonesTestMode()) {
+        Object.keys(_w).forEach(code => { if (_w[code].miles > 0) rpmPorEstado[code] = _w[code].rev / _w[code].miles; });
+        Object.values(window._zonesArrive).forEach(a => { a.rpm = a.miles > 0 ? a.rev / a.miles : 0; });
+        window._zonesAvgRPM = _allMiles > 0 ? _allRev / _allMiles : 0;
+        // Espera: entre entregar en un estado y la siguiente carga que sale de el
+        const ordered = loads.filter(l => l.date).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        for (let i = 0; i + 1 < ordered.length; i++) {
+            const a = ordered[i], b = ordered[i + 1];
+            const dest = window.getStateCode(a.destination), next = window.getStateCode(b.origin);
+            if (!dest || dest !== next) continue;
+            const between = (Date.parse(b.date) - Date.parse(a.date)) / 86400000;
+            const viaje = typeof window.estimateTripDays === 'function' ? window.estimateTripDays(Number(a.totalMiles) || 0) : 1;
+            const espera = Math.max(0, between - viaje);
+            if (!Number.isFinite(espera) || espera > 10) continue;
+            const w = window._zonesWait[dest] || (window._zonesWait[dest] = { n: 0, days: 0 });
+            w.n++; w.days += espera;
+        }
+        Object.values(window._zonesWait).forEach(w => { w.avgDays = w.days / w.n; });
+    }
+
     // Calcular score compuesto tras tener el promedio de RPM
     calcularScoreCompuesto();
 
@@ -139,7 +184,11 @@ function zoneThresholds() {
     // las CARGAS, no de un % de Configuracion. Verde = sobre tu RPM promedio real
     // (ultimos 12 meses), amarillo = entre tu costo y tu promedio, rojo = bajo tu costo.
     if (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled()) {
-        const avg = Number(window._userExitStats?.avgRPM) || 0;
+        // El costo puede no estar listo al abrir Zonas: se toma el de la calculadora
+        const _cpm = cpm || (typeof window.getActiveCpmInfo === 'function' ? Number(window.getActiveCpmInfo().cpm) || 0 : 0);
+        const avg = Number(window._zonesAvgRPM) || Number(window._userExitStats?.avgRPM) || 0;
+        if (_cpm > 0 && avg > _cpm) return { green: Math.round(avg * 100) / 100, yellow: Math.round(_cpm * 100) / 100 };
+        if (_cpm > 0) return { green: Math.round(_cpm * 1.15 * 100) / 100, yellow: Math.round(_cpm * 100) / 100 };
         if (cpm > 0 && avg > cpm) return { green: Math.round(avg * 100) / 100, yellow: Math.round(cpm * 100) / 100 };
         if (cpm > 0) return { green: Math.round(cpm * 1.15 * 100) / 100, yellow: Math.round(cpm * 100) / 100 };
     }
@@ -202,10 +251,58 @@ function getZoneFromScore(score) {
 }
 
 
+// Prueba: tabla Estado · Llegar · Salir · Espera · Cargas · zona
+function renderZonesTableTest(body) {
+    const es = (window.i18n?.currentLang || 'en') === 'es';
+    const thead = body.closest('table')?.querySelector('thead tr');
+    if (thead && !thead.dataset.test) {
+        thead.dataset.test = '1';
+        const th = (key, label, align) => `<th class="p-3 ${align || 'text-left'} cursor-pointer select-none" onclick="sortZonesBy('${key}')">${label} <span id="sort-${key}" class="ml-1 text-gray-400">↕</span></th>`;
+        thead.innerHTML = th('state', es ? 'Estado' : 'State') + th('arrive', es ? 'Llegar' : 'Arrive') + th('avgRpm', es ? 'Salir' : 'Leave') +
+            th('wait', es ? 'Espera' : 'Wait') + th('count', es ? 'Cargas' : 'Loads') + `<th class="p-3 text-center">${es ? 'Zona' : 'Zone'}</th>`;
+    }
+    const states = new Set([...Object.keys(resumenPorEstado), ...Object.keys(window._zonesArrive || {})]);
+    let rows = [...states].map(state => {
+        const out = resumenPorEstado[state];
+        const arr = (window._zonesArrive || {})[state];
+        const w = (window._zonesWait || {})[state];
+        const score = scorePorEstado[state];
+        return {
+            state,
+            arrive: arr ? arr.rpm : 0, arriveCount: arr ? arr.count : 0,
+            avgRpm: out ? (rpmPorEstado[state] || 0) : 0, count: out ? out.count : 0,
+            wait: w ? w.avgDays : -1, waitN: w ? w.n : 0,
+            score: score === undefined ? -1 : score
+        };
+    });
+    const { column, asc } = currentZoneSort || {};
+    if (column) rows.sort((a, b) => column === 'state' ? (asc ? a.state.localeCompare(b.state) : b.state.localeCompare(a.state)) : (asc ? a[column] - b[column] : b[column] - a[column]));
+    else rows.sort((a, b) => b.count - a.count);
+    const money = v => v > 0 ? `$${v.toFixed(2)}` : '<span style="opacity:.4">—</span>';
+    rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b transition';
+        tr.style.cursor = 'pointer';
+        tr.onclick = () => { if (typeof showStateInfo === 'function') showStateInfo(r.state, rpmPorEstado[r.state] || 0, resumenPorEstado[r.state], true); };
+        const trap = r.arrive > 0 && r.avgRpm > 0 && r.avgRpm < r.arrive * 0.9;
+        const dot = r.score < 0 ? '<span style="opacity:.4">—</span>'
+            : `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${r.score >= 50 ? '#16a34a' : r.score >= 25 ? '#facc15' : '#dc2626'}"></span>`;
+        tr.innerHTML = `
+            <td class="p-3 font-bold">${r.state}</td>
+            <td class="p-3 font-mono">${money(r.arrive)}${r.arriveCount ? ` <span style="opacity:.5;font-size:11px">(${r.arriveCount})</span>` : ''}</td>
+            <td class="p-3 font-mono font-bold">${money(r.avgRpm)}${trap ? ' <span title="' + (es ? 'Paga menos salir que llegar' : 'Leaving pays less than arriving') + '">⚠️</span>' : ''}</td>
+            <td class="p-3">${r.wait >= 0 ? `${(Math.round(r.wait * 10) / 10)} ${es ? 'días' : 'days'} <span style="opacity:.5;font-size:11px">(${r.waitN})</span>` : '<span style="opacity:.4">—</span>'}</td>
+            <td class="p-3">${r.count}</td>
+            <td class="p-3 text-center">${dot}</td>`;
+        body.appendChild(tr);
+    });
+}
+
 // Renderizar tabla de zonas
 function renderZonesTable() {
     const body = document.getElementById("zoneDataBody");
     if (!body) return;
+    if (zonesTestMode()) { body.innerHTML = ''; renderZonesTableTest(body); return; }
 
     body.innerHTML = "";
 
@@ -424,6 +521,8 @@ function setupInfoPanel() {
         const sidebar = mapObject.parentElement.parentElement.children[1];
 
         if (sidebar) {
+            // La caja de ejemplo del HTML ("Pasa el cursor…") se quita: si no, salen dos iguales
+            sidebar.innerHTML = '';
             infoPanel = document.createElement('div');
             infoPanel.id = 'stateInfoPanel';
             infoPanel.className = 'mt-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm';
