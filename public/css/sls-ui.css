@@ -239,6 +239,24 @@ html[data-theme="dark"] body nav .tab-link.tab-pill-active:hover {
 }
 :root:not(#sls) body #saveBtn:hover, :root:not(#sls) body .btn-primary:hover { filter: brightness(1.08); }
 
+/* Destacado suave (cian tenue): resalta sin competir con el principal. Ej. Comparar ofertas */
+:root:not(#sls) body #compareOffersBtn {
+  background: var(--sls-accent-soft) !important;
+  background-image: none !important;
+  color: var(--sls-accent-text) !important;
+  -webkit-text-fill-color: var(--sls-accent-text) !important;
+  border: 1px solid var(--sls-accent) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-family: var(--sls-font-title) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  min-height: 48px !important;
+}
+:root:not(#sls) body #compareOffersBtn * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
+:root:not(#sls) body #compareOffersBtn:hover { background: rgba(34, 211, 238, 0.2) !important; }
+
 /* ---------- Tablas ---------- */
 :root:not(#sls) body table { border-color: var(--sls-line) !important; }
 :root:not(#sls) body thead, :root:not(#sls) body thead tr, :root:not(#sls) body thead th,
