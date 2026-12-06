@@ -5,6 +5,7 @@
 //   📅 Como vas en el mes (fijos cubiertos / vas atrasado)  — usa month-tracker.js
 //   🚐 Sin cargas en 2 dias        — alerta del servidor (lexDailyAlerts)
 //   📉 Bajo tu RPM de la semana    — alerta del servidor (lexDailyAlerts)
+//   🔧 Mi garaje (aceite, seguro...) — garage.js
 // Lo leido se guarda por usuario en localStorage; las alertas del servidor se
 // marcan leidas en Firestore (como hace Lex). Solo lee: indice (userId, date ASC).
 
@@ -117,7 +118,8 @@
     const parts = await Promise.all([
       overdueAlerts(uid).catch(() => []),
       monthAlerts().catch(() => []),
-      serverAlerts(uid).catch(() => [])
+      serverAlerts(uid).catch(() => []),
+      (typeof window.garageAlerts === 'function' ? window.garageAlerts() : Promise.resolve([])).catch(() => [])
     ]);
     items = parts.flat().sort((a, b) => a.sort - b.sort);
     render();
@@ -238,6 +240,8 @@
     } else if (item.action === 'finances') {
       clickTab('finances');
       setTimeout(() => document.querySelector(".fin-subtab[data-subtab='summary']")?.click(), 600);
+    } else if (item.action === 'garage') {
+      if (typeof window.garageOpen === 'function') window.garageOpen(); else clickTab('settings');
     } else if (item.action === 'zones') {
       clickTab('zones');
     } else if (item.action === 'waitmove') {
