@@ -18,6 +18,7 @@ Si la versión de `version.json` es más nueva que la cargada, la app muestra el
 ## Historial
 
 ### App
+- **2.1.0** — Campanita de avisos (prueba): pago vencido, cómo vas en el mes, sin cargas, bajó tu RPM.
 - **2.0.0** — Inicio de la numeración (app con el rediseño azul).
 
 ### Web
