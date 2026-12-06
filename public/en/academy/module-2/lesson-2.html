@@ -88,7 +88,7 @@
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">03</span>Two offers out of Detroit</h2>
-        <p>Cost of $0.55 per mile, like the example account.</p>
+        <p>With the module 1 example: $0.246 per mile and $64 per day in fixed costs. The hours are the ones the app works out: driving, stops and about 2 hours of loading and unloading.</p>
         <div class="al-compare">
             <table class="al-table">
                 <caption>A · pickup in Chicago → Columbus</caption>
@@ -98,8 +98,8 @@
                 <tr><td>Empty %</td><td class="al-num-cell">44%</td></tr>
                 <tr><td>Apparent RPM</td><td class="al-num-cell">$1.97</td></tr>
                 <tr><td>Real RPM</td><td class="al-num-cell">$1.10</td></tr>
-                <tr><td>Net profit</td><td class="al-num-cell">$349</td></tr>
-                <tr class="al-total"><td>Per driving hour<span class="al-sub">~10.7 h</span></td><td class="al-num-cell">$33</td></tr>
+                <tr><td>Net profit</td><td class="al-num-cell">$459</td></tr>
+                <tr class="al-total"><td>Per hour<span class="al-sub">~13 h of work</span></td><td class="al-num-cell">$35</td></tr>
             </table>
             <table class="al-table">
                 <caption>B · Detroit → Indianapolis</caption>
@@ -109,8 +109,8 @@
                 <tr><td>Empty %</td><td class="al-num-cell">6.5%</td></tr>
                 <tr><td>Apparent RPM</td><td class="al-num-cell">$1.67</td></tr>
                 <tr><td>Real RPM</td><td class="al-num-cell">$1.56</td></tr>
-                <tr><td>Net profit</td><td class="al-num-cell">$311</td></tr>
-                <tr class="al-total"><td>Per driving hour<span class="al-sub">~5.1 h</span></td><td class="al-num-cell">$61</td></tr>
+                <tr><td>Net profit</td><td class="al-num-cell">$359</td></tr>
+                <tr class="al-total"><td>Per hour<span class="al-sub">~7 h of work</span></td><td class="al-num-cell">$50</td></tr>
             </table>
         </div>
         <div class="al-stack">
@@ -121,14 +121,18 @@
             <div class="al-stack-bar"><span style="width:6.5%;background:var(--al-red)"></span><span style="width:93.5%;background:var(--al-accent)"></span></div>
             <div class="al-stack-legend"><span><i style="background:var(--al-red)"></i>B · empty 6.5%</span><span><i style="background:var(--al-accent)"></i>B · loaded 93.5%</span></div>
         </div>
-        <p>A leaves $38 more in total, but it takes twice the hours. B leaves almost twice as much per hour and gives you half a day free for another load.</p>
+        <p>A leaves $100 more in total, but it takes almost twice the hours. B leaves quite a bit more per hour and gives you half a day free for another load.</p>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">04</span>How much more to ask for extra empty miles</h2>
-        <p>Every empty mile costs you the same as a loaded one. So it does not pull you below your target, each extra mile should be paid at least at your <strong>target RPM</strong>:</p>
-        <div class="al-formula">Minimum extra pay = extra empty miles × target RPM</div>
-        <p>With a $0.55 cost and a 20% margin, the target RPM is $0.55 ÷ 0.80 = <strong>$0.69</strong>. If the pickup is 100 miles farther than usual, ask for <strong>at least $69 more</strong>.</p>
+        <p>Every empty mile costs you the same as a loaded one, and it also takes time: at about 60 miles per hour, 100 miles is almost 2 hours of your day. That time also has to pay your fixed costs and your goal:</p>
+        <div class="al-formula">Minimum extra pay = extra miles × cost per mile + extra days × (fixed costs per day + daily goal)</div>
+        <p>With the example, 100 extra miles is about 1.7 hours (0.17 days): $25 in miles + 0.17 × ($64 + $250) = <strong>about $77</strong>. Rule of thumb: ask for <strong>about $0.77 for every extra empty mile</strong>.</p>
+        <div class="al-callout">
+            <div class="al-callout-label">No fixed costs in Settings</div>
+            <p>If you still use the margin %, the math is simpler: each extra mile at least at your target RPM, cost ÷ (1 − margin).</p>
+        </div>
     </section>
 
     <section class="al-section">
@@ -138,8 +142,9 @@
                 <div class="al-field"><label for="dPago">Total pay ($)</label><input id="dPago" type="number" inputmode="decimal" step="any" value="700"></div>
                 <div class="al-field"><label for="dCarg">Loaded miles</label><input id="dCarg" type="number" inputmode="decimal" step="any" value="356"></div>
                 <div class="al-field"><label for="dVac">Empty miles</label><input id="dVac" type="number" inputmode="decimal" step="any" value="283"></div>
-                <div class="al-field"><label for="dCosto">Your cost per mile ($)</label><input id="dCosto" type="number" inputmode="decimal" step="any" value="0.55"></div>
-                <div class="al-field"><label for="dMargen">Target margin (%)</label><input id="dMargen" type="number" inputmode="decimal" step="any" value="20"></div>
+                <div class="al-field"><label for="dCosto">Your cost per mile: fuel and wear ($)</label><input id="dCosto" type="number" inputmode="decimal" step="any" value="0.246"></div>
+                <div class="al-field"><label for="dFijos">Monthly fixed costs ($)</label><input id="dFijos" type="number" inputmode="decimal" step="any" value="1910"></div>
+                <div class="al-field"><label for="dMeta">Your daily goal ($)</label><input id="dMeta" type="number" inputmode="decimal" step="any" value="250"></div>
             </div>
             <div class="al-calc-out">
                 <div class="al-out">Empty %<b id="oRatio">—</b></div>
@@ -165,7 +170,7 @@
         <ul>
             <li>Empty and loaded miles are one trip: real RPM uses both.</li>
             <li>A load with many empty miles can leave less per hour even if it pays more.</li>
-            <li>For every extra empty mile, ask for at least your target RPM.</li>
+            <li>For every extra empty mile, ask for what it costs you plus the time it takes (in the example, about $0.77).</li>
         </ul>
     </section>
 
@@ -177,7 +182,7 @@
             <a href="lesson-1.html" class="al-btn al-btn-ghost">← Previous lesson</a>
             <a href="lesson-3.html" class="al-btn al-btn-primary">Next: reading the result →</a>
         </nav>
-        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academy v1.1.0</p>
+        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academy v1.2.0</p>
     </footer>
 </article>
 
@@ -217,20 +222,20 @@
     "correctIndex": 2
   },
   {
-    "question": "Your target RPM is $0.69. The pickup is 100 miles farther. What is the minimum extra you should ask for?",
+    "question": "With the example, every extra empty mile asks for about $0.77. The pickup is 100 miles farther. What is the minimum extra you should ask for?",
     "options": [
-      "$20",
+      "$25",
       "$55",
-      "$69",
+      "$77",
       "$100"
     ],
     "correctIndex": 2
   },
   {
-    "question": "In the example, why is B better even though it leaves $38 less in total?",
+    "question": "In the example, why is B better even though it leaves $100 less in total?",
     "options": [
       "Because it pays more",
-      "Because it leaves almost twice as much per hour and gives you time for another load",
+      "Because it leaves more per hour and gives you time for another load",
       "Because it has more miles",
       "It is not better"
     ],
@@ -242,12 +247,16 @@
         const v = (id) => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
         const $ = (n) => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         function calc() {
-            const pago = v('dPago'), carg = v('dCarg'), vac = v('dVac'), costo = v('dCosto'), m = Math.min(v('dMargen'), 95) / 100;
+            const pago = v('dPago'), carg = v('dCarg'), vac = v('dVac'), costo = v('dCosto');
             const tot = carg + vac;
+            // Hours like the app: driving at 60 mph + 30 min every 300 loaded mi + 2 h loading and unloading
+            const horas = carg / 60 + vac / 60 + Math.floor(carg / 300) * 0.5 + 2;
+            const dias = Math.max(0.5, horas / 10);
+            const costoCarga = tot * costo + v('dFijos') / 30 * dias;
             document.getElementById('oRatio').textContent = tot > 0 ? (vac / tot * 100).toFixed(1) + '%' : '—';
             document.getElementById('oRpm').textContent = tot > 0 ? '$' + (pago / tot).toFixed(2) + ' /mi' : '—';
-            document.getElementById('oNeta').textContent = $(pago - tot * costo);
-            document.getElementById('oMin').textContent = '$' + Math.ceil(tot * costo / (1 - m)).toLocaleString('en-US');
+            document.getElementById('oNeta').textContent = $(pago - costoCarga);
+            document.getElementById('oMin').textContent = '$' + Math.ceil(costoCarga + v('dMeta') * dias).toLocaleString('en-US');
         }
         document.querySelectorAll('#alCalc input').forEach(i => i.addEventListener('input', calc));
         calc();

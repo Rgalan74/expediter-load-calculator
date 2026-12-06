@@ -75,73 +75,46 @@
         <h2 class="al-h2"><span class="al-num">01</span>Cómo decide la app</h2>
         <p>El panel revisa la carga en este orden. La primera regla que se cumple da el veredicto:</p>
         <table class="al-table">
-            <tr><td><span class="al-red"><strong>RECHAZAR</strong></span><span class="al-sub">El RPM está por debajo de tu costo por milla, o la ganancia neta es negativa. Pierdes dinero.</span></td></tr>
+            <tr><td><span class="al-red"><strong>RECHAZAR</strong></span><span class="al-sub">El pago no llega a lo que te cuesta la carga (el Equilibrio), o la ganancia neta es negativa. Pierdes dinero.</span></td></tr>
             <tr><td><span class="al-amber"><strong>EVALUAR</strong></span><span class="al-sub">Carga corta (150 millas o menos) que deja menos de $150, o una ganancia por día menor a $100. Aunque el RPM se vea bien.</span></td></tr>
-            <tr><td><span class="al-green"><strong>ACEPTAR</strong></span><span class="al-sub">El RPM llega a tu umbral: costo ÷ (1 − margen objetivo), o tu RPM mínimo de Configuración si es más alto.</span></td></tr>
+            <tr><td><span class="al-green"><strong>ACEPTAR</strong></span><span class="al-sub">El pago llega a tu Objetivo: lo que te cuesta la carga + tu meta por día × los días que te ocupa (o tu RPM mínimo de Configuración, si es más alto).</span></td></tr>
             <tr><td><span class="al-amber"><strong>EVALUAR</strong></span><span class="al-sub">Todo lo demás: cubre tu costo, pero no llega a tu objetivo.</span></td></tr>
         </table>
         <div class="al-callout">
-            <div class="al-callout-label">En la cuenta de ejemplo</div>
-            <p>Costo de $0.55 y margen del 20%: el umbral para ACEPTAR es $0.55 ÷ 0.80 = <strong>$0.69 por milla</strong>. Debajo de $0.55 es RECHAZAR. En medio, EVALUAR.</p>
+            <div class="al-callout-label">Los días de la carga</div>
+            <p>La app calcula las horas de cada carga (manejo a unas 60 millas por hora, 30 minutos cada 300 millas y unas 2 horas de carga y descarga) y cuenta 10 horas por día, con un mínimo de medio día. Si sabes que te van a hacer esperar, cámbialo en <strong>Días de la carga</strong>. Si no tienes costos fijos en Configuración, el objetivo sale de tu margen %: costo ÷ (1 − margen).</p>
         </div>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">02</span>Tres tarifas para la misma ruta</h2>
-        <p>Detroit → Atlanta: 722 millas cargadas y 30 en vacío, 752 en total.</p>
-
-        <figure class="al-shot">
-            <div class="al-shot-frame">
-                <div class="al-shot-bar">Panel · $1,000</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-acepta-movil.png" width="652" height="840"><img src="/academy/img/app/panel-acepta.png" alt="Panel con veredicto ACEPTAR, RPM 1.33 y ganancia neta de 586 dólares." loading="lazy" width="1320" height="621"></picture>
-            </div>
-            <figcaption><b>$1,000 → ACEPTAR.</b> RPM $1.33, muy por encima de $0.69. Ganancia neta $586.40, unos $293 por día.</figcaption>
-        </figure>
-        <figure class="al-shot">
-            <div class="al-shot-frame">
-                <div class="al-shot-bar">Panel · $480</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-evalua-movil.png" width="652" height="840"><img src="/academy/img/app/panel-evalua.png" alt="Panel con veredicto EVALUAR, RPM 0.64 y ganancia neta de 66 dólares." loading="lazy" width="1320" height="621"></picture>
-            </div>
-            <figcaption><b>$480 → EVALUAR.</b> RPM $0.64: cubre el costo, pero no llega a $0.69. Solo $66.40 de ganancia, unos $33 por día.</figcaption>
-        </figure>
-        <figure class="al-shot">
-            <div class="al-shot-frame">
-                <div class="al-shot-bar">Panel · $380</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-rechaza-movil.png" width="652" height="840"><img src="/academy/img/app/panel-rechaza.png" alt="Panel con veredicto RECHAZAR, RPM 0.51 y ganancia neta negativa." loading="lazy" width="1320" height="621"></picture>
-            </div>
-            <figcaption><b>$380 → RECHAZAR.</b> RPM $0.51, debajo del costo de $0.55. Pierdes $33.60.</figcaption>
-        </figure>
+        <p>Detroit → Atlanta: 722 millas cargadas y 30 en vacío, 752 en total. Unas 15.5 horas de trabajo: <strong>1.55 días</strong>. Con el ejemplo del módulo 1, la carga te cuesta <strong>$284</strong> (752 × $0.246 + 1.55 días × $64) y tu objetivo es <strong>$672</strong> ($284 + 1.55 × $250).</p>
+        <table class="al-table">
+            <tr><td><span class="al-green"><strong>$1,000 → ACEPTAR</strong></span><span class="al-sub">RPM $1.33. Pasa tu objetivo de $672. Ganancia neta $716: unos $46 por hora.</span></td></tr>
+            <tr><td><span class="al-amber"><strong>$480 → EVALUAR</strong></span><span class="al-sub">RPM $0.64. Cubre lo que te cuesta ($284), pero no llega a $672. Ganancia de $196.</span></td></tr>
+            <tr><td><span class="al-red"><strong>$250 → RECHAZAR</strong></span><span class="al-sub">RPM $0.33, debajo de lo que te cuesta la carga. Pierdes $34.</span></td></tr>
+        </table>
+        <p>En la app, el panel te muestra el veredicto con su color, la ganancia neta y cuánto te deja la carga por hora.</p>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">03</span>Cuando el RPM alto no basta</h2>
-        <p>Fort Worth → Dallas, 33 millas por $120. El RPM es <strong>$3.64</strong>, pero el panel dice <strong>EVALUAR</strong>: es una carga corta que deja $101.85, menos de los $150 que pide la app para una carga de 150 millas o menos.</p>
-
-        <figure class="al-shot">
-            <div class="al-shot-frame">
-                <div class="al-shot-bar">Panel · carga corta</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-corta-movil.png" width="652" height="840"><img src="/academy/img/app/panel-corta.png" alt="Panel con veredicto EVALUAR para una carga de 33 millas con RPM de 3.64." loading="lazy" width="1320" height="621"></picture>
-            </div>
-            <figcaption><b>RPM alto, ganancia chica.</b> Una carga corta puede ocuparte medio día y dejarte poco. Por eso la app pide revisarla.</figcaption>
-        </figure>
+        <p>Fort Worth → Dallas, 33 millas por $120. El RPM es <strong>$3.64</strong>, pero el panel dice <strong>EVALUAR</strong>: es una carga corta que te ocupa medio día (unos $40 de costo) y deja unos $80, menos de los $150 que pide la app para una carga de 150 millas o menos.</p>
+        <div class="al-callout">
+            <div class="al-callout-label">RPM alto, ganancia chica</div>
+            <p>Una carga corta puede ocuparte medio día y dejarte poco. Por eso la app pide revisarla.</p>
+        </div>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">04</span>Si dice EVALUAR: negocia con el precio sugerido</h2>
-        <p>Cuando la carga no llega a ACEPTAR, el bloque <strong>Precio sugerido</strong> te da tres números para esa misma ruta:</p>
+        <p>Cuando la carga no llega a ACEPTAR, el bloque <strong>Precio sugerido</strong> te da tres números para esa misma ruta. Para la oferta de $480 a Atlanta:</p>
         <table class="al-table">
-            <tr><td>Equilibrio<span class="al-sub">Tu costo × millas totales + los peajes de la carga. Debajo de esto pierdes</span></td><td class="al-num-cell">$414</td></tr>
-            <tr><td>Objetivo<span class="al-sub">Lo que necesitas para tu margen</span></td><td class="al-num-cell">$517</td></tr>
-            <tr class="al-total"><td>Contraoferta<span class="al-sub">Objetivo + 8%: deja espacio para que el broker baje</span></td><td class="al-num-cell">$559</td></tr>
+            <tr><td>Equilibrio<span class="al-sub">Lo que te cuesta la carga: millas × costo + costos fijos de los días que te ocupa + peajes. Debajo de esto pierdes</span></td><td class="al-num-cell">$284</td></tr>
+            <tr><td>Objetivo<span class="al-sub">Equilibrio + tu meta por día × los días de la carga</span></td><td class="al-num-cell">$672</td></tr>
+            <tr class="al-total"><td>Contraoferta<span class="al-sub">Objetivo + 8%: deja espacio para que el broker baje</span></td><td class="al-num-cell">$725</td></tr>
         </table>
-
-        <figure class="al-shot">
-            <div class="al-shot-frame">
-                <div class="al-shot-bar">Panel · Precio sugerido</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-contraoferta-movil.png" width="652" height="286"><img src="/academy/img/app/panel-contraoferta.png" alt="Bloque de precio sugerido con equilibrio 414, objetivo 517 y contraoferta 559 dólares." loading="lazy" width="1320" height="194"></picture>
-            </div>
-            <figcaption><b>Oferta de $480:</b> pide $559, acepta desde $517, y no bajes de $414.</figcaption>
-        </figure>
+        <p><strong>Oferta de $480:</strong> pide $725, acepta desde $672, y no bajes de $284.</p>
         <div class="al-callout">
             <div class="al-callout-label">Peajes caros</div>
             <p>Si la carga cruza un puente o un peaje caro, escríbelo en <strong>Peajes</strong>. El precio sugerido lo suma a costo, para que lo cobres al negociar y no salga de tu ganancia.</p>
@@ -149,15 +122,15 @@
         <h3 class="al-h3">Qué decir</h3>
         <div class="al-callout">
             <div class="al-callout-label">Con millas en vacío</div>
-            <p>"La carga me sirve, pero tengo 30 millas en vacío hasta el pickup y son 752 millas en total. Para que me funcione necesito $559. ¿Lo puedes mejorar?"</p>
+            <p>"La carga me sirve, pero tengo 30 millas en vacío hasta el pickup y son 752 millas en total, casi dos días de trabajo. Para que me funcione necesito $725. ¿Lo puedes mejorar?"</p>
         </div>        <div class="al-callout">
             <div class="al-callout-label">Hacia una mala zona</div>
-            <p>"Después de entregar tengo que manejar vacío para encontrar la siguiente carga. Con esas millas, mi número es $559."</p>
+            <p>"Después de entregar tengo que manejar vacío para encontrar la siguiente carga. Con esas millas, mi número es $725."</p>
         </div>        <div class="al-callout">
             <div class="al-callout-label">Con paradas extra</div>
-            <p>"Son dos paradas y eso me suma horas. Puedo hacerla por $559."</p>
+            <p>"Son dos paradas y eso me suma horas. Puedo hacerla por $725."</p>
         </div>
-        <p>Justifica siempre con un dato concreto: millas, paradas o zona. "Quiero más" no convence a nadie.</p>
+        <p>Justifica siempre con un dato concreto: millas, paradas, días o zona. "Quiero más" no convence a nadie.</p>
     </section>
 
     <section class="al-section">
@@ -172,8 +145,8 @@
     <section class="al-summary">
         <h2>En resumen</h2>
         <ul>
-            <li>RECHAZAR: RPM bajo tu costo o ganancia negativa.</li>
-            <li>ACEPTAR: RPM en tu umbral, costo ÷ (1 − margen) o tu RPM mínimo.</li>
+            <li>RECHAZAR: el pago no cubre lo que te cuesta la carga.</li>
+            <li>ACEPTAR: el pago llega a tu objetivo, equilibrio + meta por día × días (o tu RPM mínimo).</li>
             <li>EVALUAR: entre los dos, o carga corta / poca ganancia por día.</li>
             <li>Negocia con Contraoferta, acepta desde Objetivo, nunca bajo Equilibrio.</li>
         </ul>
@@ -187,7 +160,7 @@
             <a href="lesson-2.html" class="al-btn al-btn-ghost">← Lección anterior</a>
             <a href="lesson-4.html" class="al-btn al-btn-primary">Siguiente: errores comunes →</a>
         </nav>
-        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academia v1.1.0</p>
+        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academia v1.2.0</p>
     </footer>
 </article>
 
@@ -207,17 +180,17 @@
     ];
     const QUIZ_QUESTIONS = [
   {
-    "question": "Tu costo es $0.55 por milla y tu margen objetivo 20%. ¿Desde qué RPM dice ACEPTAR?",
+    "question": "La carga te cuesta $284, te ocupa 1.55 días y tu meta es $250 por día. ¿Desde qué pago dice ACEPTAR?",
     "options": [
-      "$0.55",
-      "$0.66",
-      "$0.69",
-      "$0.75"
+      "$284",
+      "$534",
+      "$672",
+      "$725"
     ],
     "correctIndex": 2
   },
   {
-    "question": "Una carga de 33 millas con RPM $3.64 deja $101.85. ¿Qué dice el panel?",
+    "question": "Una carga de 33 millas con RPM $3.64 deja unos $80. ¿Qué dice el panel?",
     "options": [
       "ACEPTAR, por el RPM alto",
       "EVALUAR, porque es corta y deja menos de $150",
@@ -227,12 +200,12 @@
     "correctIndex": 1
   },
   {
-    "question": "Equilibrio $414, Objetivo $517, Contraoferta $559. ¿Qué pides primero?",
+    "question": "Equilibrio $284, Objetivo $672, Contraoferta $725. ¿Qué pides primero?",
     "options": [
-      "$414",
+      "$284",
       "$480",
-      "$517",
-      "$559"
+      "$672",
+      "$725"
     ],
     "correctIndex": 3
   },
@@ -240,7 +213,7 @@
     "question": "¿Cuál es una buena forma de pedir más?",
     "options": [
       "\"Quiero más dinero\"",
-      "\"Son 752 millas con 30 en vacío; para que me funcione necesito $559\"",
+      "\"Son 752 millas con 30 en vacío; para que me funcione necesito $725\"",
       "No responder",
       "Aceptar y quejarse después"
     ],

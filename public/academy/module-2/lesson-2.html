@@ -88,7 +88,7 @@
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">03</span>Dos ofertas desde Detroit</h2>
-        <p>Costo de $0.55 por milla, como la cuenta de ejemplo.</p>
+        <p>Con el ejemplo del módulo 1: $0.246 por milla y $64 por día de costos fijos. Las horas son las que calcula la app: manejo, paradas y unas 2 horas de carga y descarga.</p>
         <div class="al-compare">
             <table class="al-table">
                 <caption>A · pickup en Chicago → Columbus</caption>
@@ -98,8 +98,8 @@
                 <tr><td>% de vacío</td><td class="al-num-cell">44%</td></tr>
                 <tr><td>RPM aparente</td><td class="al-num-cell">$1.97</td></tr>
                 <tr><td>RPM real</td><td class="al-num-cell">$1.10</td></tr>
-                <tr><td>Ganancia neta</td><td class="al-num-cell">$349</td></tr>
-                <tr class="al-total"><td>Por hora de manejo<span class="al-sub">~10.7 h</span></td><td class="al-num-cell">$33</td></tr>
+                <tr><td>Ganancia neta</td><td class="al-num-cell">$459</td></tr>
+                <tr class="al-total"><td>Por hora<span class="al-sub">~13 h de trabajo</span></td><td class="al-num-cell">$35</td></tr>
             </table>
             <table class="al-table">
                 <caption>B · Detroit → Indianapolis</caption>
@@ -109,8 +109,8 @@
                 <tr><td>% de vacío</td><td class="al-num-cell">6.5%</td></tr>
                 <tr><td>RPM aparente</td><td class="al-num-cell">$1.67</td></tr>
                 <tr><td>RPM real</td><td class="al-num-cell">$1.56</td></tr>
-                <tr><td>Ganancia neta</td><td class="al-num-cell">$311</td></tr>
-                <tr class="al-total"><td>Por hora de manejo<span class="al-sub">~5.1 h</span></td><td class="al-num-cell">$61</td></tr>
+                <tr><td>Ganancia neta</td><td class="al-num-cell">$359</td></tr>
+                <tr class="al-total"><td>Por hora<span class="al-sub">~7 h de trabajo</span></td><td class="al-num-cell">$50</td></tr>
             </table>
         </div>
         <div class="al-stack">
@@ -121,14 +121,18 @@
             <div class="al-stack-bar"><span style="width:6.5%;background:var(--al-red)"></span><span style="width:93.5%;background:var(--al-accent)"></span></div>
             <div class="al-stack-legend"><span><i style="background:var(--al-red)"></i>B · vacío 6.5%</span><span><i style="background:var(--al-accent)"></i>B · cargadas 93.5%</span></div>
         </div>
-        <p>A deja $38 más en total, pero te ocupa el doble de horas. B te deja casi el doble por hora y te queda medio día libre para otra carga.</p>
+        <p>A deja $100 más en total, pero te ocupa casi el doble de horas. B te deja bastante más por hora y te queda medio día libre para otra carga.</p>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">04</span>Cuánto más pedir por el vacío extra</h2>
-        <p>Cada milla en vacío te cuesta lo mismo que una cargada. Para que no te baje del objetivo, cada milla extra debería pagarse al menos a tu <strong>RPM objetivo</strong>:</p>
-        <div class="al-formula">Pago extra mínimo = millas en vacío extra × RPM objetivo</div>
-        <p>Con un costo de $0.55 y un margen del 20%, el RPM objetivo es $0.55 ÷ 0.80 = <strong>$0.69</strong>. Si el pickup queda 100 millas más lejos de lo normal, pide <strong>al menos $69 más</strong>.</p>
+        <p>Cada milla en vacío te cuesta lo mismo que una cargada, y además te quita tiempo: a unas 60 millas por hora, 100 millas son casi 2 horas de tu día. Ese tiempo también tiene que pagar tus costos fijos y tu meta:</p>
+        <div class="al-formula">Pago extra mínimo = millas extra × costo por milla + días extra × (costos fijos por día + meta por día)</div>
+        <p>Con el ejemplo, 100 millas extra son unas 1.7 horas (0.17 días): $25 de millas + 0.17 × ($64 + $250) = <strong>unos $77</strong>. Regla rápida: pide <strong>unos $0.77 por cada milla extra en vacío</strong>.</p>
+        <div class="al-callout">
+            <div class="al-callout-label">Sin costos fijos en Configuración</div>
+            <p>Si todavía usas el margen %, la cuenta es más simple: cada milla extra al menos a tu RPM objetivo, costo ÷ (1 − margen).</p>
+        </div>
     </section>
 
     <section class="al-section">
@@ -138,8 +142,9 @@
                 <div class="al-field"><label for="dPago">Pago total ($)</label><input id="dPago" type="number" inputmode="decimal" step="any" value="700"></div>
                 <div class="al-field"><label for="dCarg">Millas cargadas</label><input id="dCarg" type="number" inputmode="decimal" step="any" value="356"></div>
                 <div class="al-field"><label for="dVac">Millas en vacío</label><input id="dVac" type="number" inputmode="decimal" step="any" value="283"></div>
-                <div class="al-field"><label for="dCosto">Tu costo por milla ($)</label><input id="dCosto" type="number" inputmode="decimal" step="any" value="0.55"></div>
-                <div class="al-field"><label for="dMargen">Margen objetivo (%)</label><input id="dMargen" type="number" inputmode="decimal" step="any" value="20"></div>
+                <div class="al-field"><label for="dCosto">Tu costo por milla: gasolina y desgaste ($)</label><input id="dCosto" type="number" inputmode="decimal" step="any" value="0.246"></div>
+                <div class="al-field"><label for="dFijos">Costos fijos del mes ($)</label><input id="dFijos" type="number" inputmode="decimal" step="any" value="1910"></div>
+                <div class="al-field"><label for="dMeta">Tu meta por día ($)</label><input id="dMeta" type="number" inputmode="decimal" step="any" value="250"></div>
             </div>
             <div class="al-calc-out">
                 <div class="al-out">% de vacío<b id="oRatio">—</b></div>
@@ -165,7 +170,7 @@
         <ul>
             <li>Vacío y cargadas son un solo viaje: el RPM real usa las dos.</li>
             <li>Una carga con mucho vacío puede dejar menos por hora aunque pague más.</li>
-            <li>Por cada milla en vacío extra, pide al menos tu RPM objetivo.</li>
+            <li>Por cada milla en vacío extra, pide lo que te cuesta más el tiempo que te quita (en el ejemplo, unos $0.77).</li>
         </ul>
     </section>
 
@@ -177,7 +182,7 @@
             <a href="lesson-1.html" class="al-btn al-btn-ghost">← Lección anterior</a>
             <a href="lesson-3.html" class="al-btn al-btn-primary">Siguiente: leer el resultado →</a>
         </nav>
-        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academia v1.1.0</p>
+        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academia v1.2.0</p>
     </footer>
 </article>
 
@@ -217,20 +222,20 @@
     "correctIndex": 2
   },
   {
-    "question": "Tu RPM objetivo es $0.69. El pickup queda 100 millas más lejos. ¿Cuánto más deberías pedir como mínimo?",
+    "question": "Con el ejemplo, cada milla extra en vacío pide unos $0.77. El pickup queda 100 millas más lejos. ¿Cuánto más deberías pedir como mínimo?",
     "options": [
-      "$20",
+      "$25",
       "$55",
-      "$69",
+      "$77",
       "$100"
     ],
     "correctIndex": 2
   },
   {
-    "question": "En el ejemplo, ¿por qué B es mejor aunque deja $38 menos en total?",
+    "question": "En el ejemplo, ¿por qué B es mejor aunque deja $100 menos en total?",
     "options": [
       "Porque paga más",
-      "Porque deja casi el doble por hora y te deja tiempo para otra carga",
+      "Porque deja más por hora y te deja tiempo para otra carga",
       "Porque tiene más millas",
       "No es mejor"
     ],
@@ -242,12 +247,16 @@
         const v = (id) => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
         const $ = (n) => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         function calc() {
-            const pago = v('dPago'), carg = v('dCarg'), vac = v('dVac'), costo = v('dCosto'), m = Math.min(v('dMargen'), 95) / 100;
+            const pago = v('dPago'), carg = v('dCarg'), vac = v('dVac'), costo = v('dCosto');
             const tot = carg + vac;
+            // Horas como la app: manejo a 60 mph + 30 min cada 300 mi cargadas + 2 h de carga y descarga
+            const horas = carg / 60 + vac / 60 + Math.floor(carg / 300) * 0.5 + 2;
+            const dias = Math.max(0.5, horas / 10);
+            const costoCarga = tot * costo + v('dFijos') / 30 * dias;
             document.getElementById('oRatio').textContent = tot > 0 ? (vac / tot * 100).toFixed(1) + '%' : '—';
             document.getElementById('oRpm').textContent = tot > 0 ? '$' + (pago / tot).toFixed(2) + ' /mi' : '—';
-            document.getElementById('oNeta').textContent = $(pago - tot * costo);
-            document.getElementById('oMin').textContent = '$' + Math.ceil(tot * costo / (1 - m)).toLocaleString('en-US');
+            document.getElementById('oNeta').textContent = $(pago - costoCarga);
+            document.getElementById('oMin').textContent = '$' + Math.ceil(costoCarga + v('dMeta') * dias).toLocaleString('en-US');
         }
         document.querySelectorAll('#alCalc input').forEach(i => i.addEventListener('input', calc));
         calc();
