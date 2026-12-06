@@ -258,7 +258,7 @@ Your decision for THIS load is the panel's (${d.decision}); you may advise how t
         const totalLoads = p.totalLoads || 0;
         const targetProfitPct = (userConfig.targetProfit || 20) / 100;
         // Prueba de fijos por dia: el objetivo es la META POR DIA, no el margen %
-        const _metaMode = typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled();
+        const _metaMode = typeof window.perDayActive === 'function' && window.perDayActive();
         const _meta = _metaMode && typeof window.dailyProfitGoal === 'function' ? window.dailyProfitGoal() : 0;
         const objetivoEs = _metaMode
             ? `Meta de ganancia por día: $${_meta} (objetivo de cada carga = costo + $${_meta} × días que ocupa)`

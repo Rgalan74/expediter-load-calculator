@@ -1362,7 +1362,7 @@ function _appendZonePerDay(loads, routes, extractState) {
     }).join('')}</tbody></table>`;
   void v;
   area.insertAdjacentHTML('beforeend', `
-    ${_rH3(es ? '📅 MEJORES RUTAS POR DÍA (fijos por día, prueba)' : '📅 BEST ROUTES PER DAY (fixed per day, test)')}${tbl(rows.slice(0, 5))}
+    ${_rH3(es ? '📅 MEJORES RUTAS POR DÍA (fijos por día)' : '📅 BEST ROUTES PER DAY (fixed per day)')}${tbl(rows.slice(0, 5))}
     ${_rH3(es ? '⚠️ PEORES RUTAS POR DÍA' : '⚠️ WORST ROUTES PER DAY')}${tbl(rows.slice(-5).reverse())}
     ${_rH3(es ? '🗺️ ESTADOS: LLEGAR, SALIR Y ESPERA' : '🗺️ STATES: ARRIVE, LEAVE AND WAIT')}${stTbl}
     <p style="font-size:11px;margin-top:8px;padding:8px;border:1px solid #000;">${es
@@ -1422,7 +1422,7 @@ function _appendCompanyPay(periodLoads) {
   const allPayDays = rows.reduce((t, [, c]) => t + c.payDays, 0);
 
   area.insertAdjacentHTML('beforeend', `
-    ${_rH3(es ? '💵 COBRO Y GANANCIA POR DÍA POR COMPAÑÍA (prueba)' : '💵 PAYMENT AND PROFIT PER DAY BY COMPANY (test)')}
+    ${_rH3(es ? '💵 COBRO Y GANANCIA POR DÍA POR COMPAÑÍA' : '💵 PAYMENT AND PROFIT PER DAY BY COMPANY')}
     <table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:11px;">
       <thead><tr>
         ${_rTh(es ? 'Compañía' : 'Company', 'left')}
@@ -1472,7 +1472,7 @@ function _appendPLPerDay() {
   const goal = typeof window.dailyProfitGoal === 'function' ? window.dailyProfitGoal() : 0;
   const row = (k, v, b) => `<tr>${_rTd(k, 'left', b)}${_rTd(v, 'right', true)}</tr>`;
   area.insertAdjacentHTML('beforeend', `
-    ${_rH3(es ? '📅 MÉTODO POR DÍA (prueba)' : '📅 PER-DAY METHOD (test)')}
+    ${_rH3(es ? '📅 MÉTODO POR DÍA' : '📅 PER-DAY METHOD')}
     <table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:12px;"><tbody>
       ${row(es ? 'Aporte de las cargas (pago − combustible − peajes − otros por milla − comisiones)' : 'Loads contribution (pay − fuel − tolls − other per mile − fees)', _rMoney(aporte))}
       ${row(es ? `Fijos del periodo (${_rMoney(fixedMonthly)}/mes ${isWeek ? '÷ 30 × 7 días' : '× ' + months})` : `Fixed costs for the period (${_rMoney(fixedMonthly)}/mo ${isWeek ? '÷ 30 × 7 days' : '× ' + months})`, _rMoney(fijos))}

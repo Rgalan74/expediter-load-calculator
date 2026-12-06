@@ -616,10 +616,9 @@ function applyConfigurationToForm(config) {
         // Con la meta por dia, el margen % ya no se usa: el veredicto va con la
         // meta y el mapa de Zonas sale de las cargas (decision de Ricardo,
         // 2026-12-05). Se oculta; el valor guardado se conserva.
-        const _tpWrap = document.getElementById('targetProfit')?.closest('div');
-        if (_tpWrap) {
-            _tpWrap.style.display = (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled()) ? 'none' : '';
-        }
+        // Sin fijos mensuales el metodo por dia no se puede usar: el margen sigue
+        // decidiendo y por eso se deja visible.
+        _applyMarginVisibility();
 
         let fieldsLoaded = 0;
 
@@ -824,3 +823,14 @@ document.addEventListener('DOMContentLoaded', function () {
 // ==============================================
 // FIN SECCI�N DE ADMINISTRACI�N
 // ==============================================
+
+// Margen % visible solo cuando el metodo por dia NO esta en uso (sin fijos del mes).
+function _applyMarginVisibility() {
+    const _tpWrap = document.getElementById('targetProfit')?.closest('div');
+    if (!_tpWrap) return;
+    const perDay = typeof window.perDayActive === 'function' ? window.perDayActive() : false;
+    _tpWrap.style.display = perDay ? 'none' : '';
+}
+document.addEventListener('configSaved', () => setTimeout(_applyMarginVisibility, 50));
+// Al abrir Configuracion (el costo por milla puede terminar de cargar despues del formulario)
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest(".tab-link[data-tab='settings']")) setTimeout(_applyMarginVisibility, 400); });
