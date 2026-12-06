@@ -257,10 +257,10 @@ async function loadFinancesData(period = "all", forceReload = false) {
     debugLog('[FINANCES] Usando cache en memoria (sin Firestore)');
     const filteredLoads = period === 'all'
       ? window._allFinancesRaw
-      : window._allFinancesRaw.filter(l => l.date.startsWith(period));
+      : window._allFinancesRaw.filter(l => _periodMatch(l.date, period));
     const filteredExpenses = period === 'all'
       ? window._allExpensesRaw
-      : window._allExpensesRaw.filter(e => e.date.startsWith(period));
+      : window._allExpensesRaw.filter(e => _periodMatch(e.date, period));
     window.financesData = filteredLoads;
     window.expensesData = filteredExpenses;
     window.currentFinancesData = { loads: filteredLoads, expenses: filteredExpenses };
@@ -331,11 +331,11 @@ async function loadFinancesData(period = "all", forceReload = false) {
   // === 3. Filtrar por período (si aplica) ===
   const filteredLoads = (period === "all")
     ? window.financesData
-    : window.financesData.filter(l => l.date.startsWith(period));
+    : window.financesData.filter(l => _periodMatch(l.date, period));
 
   const filteredExpenses = (period === "all")
     ? window.expensesData
-    : window.expensesData.filter(e => e.date.startsWith(period));
+    : window.expensesData.filter(e => _periodMatch(e.date, period));
 
   // === 4. Calcular KPIs ===
   const kpis = calculateKPIs(filteredLoads, filteredExpenses);
@@ -2442,6 +2442,79 @@ function updateMonthOptions() {
 //  Selectores de Perodo Globalizados
 // ============================
 
+// ---- Semana (lunes a domingo) dentro del mes elegido — prueba (?fijosDia=1) ----
+function _periodMatch(date, period) {
+  const d = String(date || "");
+  if (typeof period === "string" && period.includes("~")) {
+    const [from, to] = period.split("~");
+    const day = d.slice(0, 10);
+    return day >= from && day <= to;
+  }
+  return d.startsWith(period);
+}
+function _weekEnabled() {
+  return typeof window.fixedPerDayEnabled === "function" && window.fixedPerDayEnabled();
+}
+function _weekSelectId(context) {
+  return context === "reports" ? "reportWeek" : context === "global" ? "weekSelect" : null;
+}
+function _isoDay(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+// Semanas lunes-domingo que tocan el mes (la primera y la ultima pueden cruzar de mes)
+function weeksOfMonth(year, month) {
+  const y = Number(year), m = Number(month) - 1;
+  const first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
+  let d = new Date(y, m, 1 - ((first.getDay() + 6) % 7));
+  const out = [];
+  while (d <= last) {
+    const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6);
+    out.push({ from: _isoDay(d), to: _isoDay(end) });
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7);
+  }
+  return out;
+}
+function weekLabel(range) {
+  const [from, to] = String(range || "").split("~");
+  if (!from || !to) return "";
+  const es = (window.i18n?.currentLang || localStorage.getItem("app_language") || "en") === "es";
+  const mes = es ? ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+    : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const f = s => { const [, mm, dd] = s.split("-"); return es ? `${Number(dd)} ${mes[Number(mm) - 1]}` : `${mes[Number(mm) - 1]} ${Number(dd)}`; };
+  return `${f(from)} – ${f(to)}`;
+}
+// Llena el selector de semanas segun año/mes; sin mes o sin prueba queda oculto
+function populateWeekSelect(context = "global") {
+  const id = _weekSelectId(context);
+  const sel = id && document.getElementById(id);
+  const wrap = id && document.getElementById(id + "Wrap");
+  if (!sel || !wrap) return;
+  const { year, month } = getSelectedPeriod(context);
+  if (!_weekEnabled() || !year || !month) { wrap.classList.add("hidden"); sel.value = ""; return; }
+  const es = (window.i18n?.currentLang || localStorage.getItem("app_language") || "en") === "es";
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">${es ? "Todo el mes" : "Whole month"}</option>` +
+    weeksOfMonth(year, month).map(w => `<option value="${w.from}~${w.to}">${weekLabel(w.from + "~" + w.to)}</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === prev) ? prev : "";
+  wrap.classList.remove("hidden");
+  if (!sel.hasListener) {
+    sel.addEventListener("change", () => applyFilter(context));
+    sel.hasListener = true;
+  }
+}
+// Periodo final de los selectores: semana "desde~hasta", "YYYY-MM", "YYYY" o "all"
+function periodFromSelectors(context = "global") {
+  const { year, month } = getSelectedPeriod(context);
+  const id = _weekSelectId(context);
+  const week = id && _weekEnabled() ? (document.getElementById(id)?.value || "") : "";
+  if (year && month && week) return week;
+  return (year && month) ? `${year}-${month}` : (year || "all");
+}
+window.weeksOfMonth = weeksOfMonth;
+window.weekLabel = weekLabel;
+window.periodFromSelectors = periodFromSelectors;
+window.populateWeekSelect = populateWeekSelect;
+
 // 1. Leer perodo segn contexto
 function getSelectedPeriod(context = "global") {
   let year = "", month = "";
@@ -2477,9 +2550,7 @@ function applyFilter(context = "global") {
 
   if (!yearEl || !monthEl) return;
 
-  const year = yearEl.value;
-  const month = monthEl.value;
-  const period = (year && month) ? `${year}-${month}` : (year || "all");
+  const period = periodFromSelectors(context);
   debugLog(`Filtro aplicado (${context}): ${period}`);
 
   if (typeof window.loadFinancialData === "function") {
@@ -2565,6 +2636,7 @@ function initPeriodSelectors(context = "global") {
     if (!yearEl.hasListener) {
       yearEl.addEventListener("change", () => {
         debugLog("Ao cambiado, aplicando filtro...");
+        populateWeekSelect(context);
         applyFilter(context);
       });
       yearEl.hasListener = true;
@@ -2572,10 +2644,13 @@ function initPeriodSelectors(context = "global") {
     if (!monthEl.hasListener) {
       monthEl.addEventListener("change", () => {
         debugLog("Mes cambiado, aplicando filtro...");
+        populateWeekSelect(context);
         applyFilter(context);
       });
       monthEl.hasListener = true;
     }
+
+    populateWeekSelect(context);
 
     // Aplicar filtro inicial
     setTimeout(() => applyFilter(context), 500);
@@ -2589,7 +2664,7 @@ function applyPeriod(context) {
   debugLog(` Filtro aplicado (${context}):`, year || "Todos", month || "Todos");
 
   if (context === "global") {
-    const period = (year && month) ? `${year}-${month}` : (year || "all");
+    const period = periodFromSelectors("global");
     debugLog(" Period final:", period);
 
     if (typeof window.loadFinancialData === "function") {

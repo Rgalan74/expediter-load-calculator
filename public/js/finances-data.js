@@ -126,6 +126,14 @@ function processExpenseDocument(doc) {
  */
 function filterByPeriod(items, period) {
     if (period === "all") return items;
+    // Semana: "YYYY-MM-DD~YYYY-MM-DD" (lunes a domingo, incluidos)
+    if (typeof period === "string" && period.includes("~")) {
+        const [from, to] = period.split("~");
+        return items.filter(item => {
+            const d = String(item.date || "").slice(0, 10);
+            return d >= from && d <= to;
+        });
+    }
 
     return items.filter(item => {
         const itemDate = item.date;

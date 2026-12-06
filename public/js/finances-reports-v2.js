@@ -136,6 +136,8 @@ function _renderPLReport(reportContent) {
       "09": window.i18n?.t('common.month_sep')||'September', "10": window.i18n?.t('common.month_oct')||'October', "11": window.i18n?.t('common.month_nov')||'November', "12": window.i18n?.t('common.month_dec')||'December'
     };
     periodLabel = `${monthNames[month]} ${year}`;
+    const _wk = window.periodFromSelectors ? window.periodFromSelectors('reports') : '';
+    if (_wk.includes('~') && window.weekLabel) periodLabel = `${_rEs() ? 'Semana' : 'Week'} ${window.weekLabel(_wk)} (${year})`;
   } else if (year) {
     periodLabel = `${_rEs() ? 'Año' : 'Year'} ${year}`;
   }
@@ -411,6 +413,8 @@ function _renderCompanyReport(reportContent) {
       "09": window.i18n?.t('common.month_sep')||'September', "10": window.i18n?.t('common.month_oct')||'October', "11": window.i18n?.t('common.month_nov')||'November', "12": window.i18n?.t('common.month_dec')||'December'
     };
     periodLabel = `${monthNames[month]} ${year}`;
+    const _wk = window.periodFromSelectors ? window.periodFromSelectors('reports') : '';
+    if (_wk.includes('~') && window.weekLabel) periodLabel = `${_rEs() ? 'Semana' : 'Week'} ${window.weekLabel(_wk)} (${year})`;
   } else if (year) {
     periodLabel = `${_rEs() ? 'Año' : 'Year'} ${year}`;
   }
@@ -755,6 +759,8 @@ function _renderExpenseBreakdownReport(reportContent) {
       "09": window.i18n?.t('common.month_sep')||'September', "10": window.i18n?.t('common.month_oct')||'October', "11": window.i18n?.t('common.month_nov')||'November', "12": window.i18n?.t('common.month_dec')||'December'
     };
     periodLabel = `${monthNames[month]} ${year}`;
+    const _wk = window.periodFromSelectors ? window.periodFromSelectors('reports') : '';
+    if (_wk.includes('~') && window.weekLabel) periodLabel = `${_rEs() ? 'Semana' : 'Week'} ${window.weekLabel(_wk)} (${year})`;
   } else if (year) {
     periodLabel = `${_rEs() ? 'Año' : 'Year'} ${year}`;
   }
@@ -999,6 +1005,8 @@ function _renderProfitabilityReport(reportContent) {
       "09": window.i18n?.t('common.month_sep')||'September', "10": window.i18n?.t('common.month_oct')||'October', "11": window.i18n?.t('common.month_nov')||'November', "12": window.i18n?.t('common.month_dec')||'December'
     };
     periodLabel = `${monthNames[month]} ${year}`;
+    const _wk = window.periodFromSelectors ? window.periodFromSelectors('reports') : '';
+    if (_wk.includes('~') && window.weekLabel) periodLabel = `${_rEs() ? 'Semana' : 'Week'} ${window.weekLabel(_wk)} (${year})`;
   } else if (year) {
     periodLabel = `${_rEs() ? 'Año' : 'Year'} ${year}`;
   }
@@ -1369,7 +1377,10 @@ function _appendPLPerDay() {
   const varCpm = _rVarCpm();
   const fixedMonthly = typeof window.configFixedMonthly === 'function' ? window.configFixedMonthly() : 0;
   const month = document.getElementById('reportMonth')?.value || '';
-  const months = month ? 1 : Math.max(1, new Set(loads.map(l => String(l.date || '').slice(0, 7)).filter(Boolean)).size);
+  const _wkP = window.periodFromSelectors ? window.periodFromSelectors('reports') : '';
+  const isWeek = _wkP.includes('~');
+  // Semana: 7 dias de fijos (mensual ÷ 30 × 7)
+  const months = isWeek ? 7 / 30 : (month ? 1 : Math.max(1, new Set(loads.map(l => String(l.date || '').slice(0, 7)).filter(Boolean)).size));
   let aporte = 0, dias = 0, horas = 0;
   loads.forEach(l => { const x = _rLoadPerDay(l, varCpm); aporte += x.aporte; dias += x.d; horas += x.h; });
   const fijos = fixedMonthly * months;
@@ -1380,7 +1391,7 @@ function _appendPLPerDay() {
     ${_rH3(es ? '📅 MÉTODO POR DÍA (prueba)' : '📅 PER-DAY METHOD (test)')}
     <table style="width:100%;border-collapse:collapse;border:1px solid #000;font-size:12px;"><tbody>
       ${row(es ? 'Aporte de las cargas (pago − combustible − peajes − otros por milla − comisiones)' : 'Loads contribution (pay − fuel − tolls − other per mile − fees)', _rMoney(aporte))}
-      ${row(es ? `Fijos del periodo (${_rMoney(fixedMonthly)}/mes × ${months})` : `Fixed costs for the period (${_rMoney(fixedMonthly)}/mo × ${months})`, _rMoney(fijos))}
+      ${row(es ? `Fijos del periodo (${_rMoney(fixedMonthly)}/mes ${isWeek ? '÷ 30 × 7 días' : '× ' + months})` : `Fixed costs for the period (${_rMoney(fixedMonthly)}/mo ${isWeek ? '÷ 30 × 7 days' : '× ' + months})`, _rMoney(fijos))}
       ${row(es ? 'Fijos cubiertos' : 'Fixed costs covered', `${fijos > 0 ? Math.min(100, Math.round(Math.max(0, aporte) / fijos * 100)) : 0}%`)}
       ${row(es ? 'Ganancia limpia del periodo (estimada con tus costos)' : 'Net profit for the period (estimated with your costs)', _rMoney(ganancia), true)}
       ${row(es ? 'Días de carga (estimados)' : 'Load days (estimated)', (Math.round(dias * 10) / 10).toString())}

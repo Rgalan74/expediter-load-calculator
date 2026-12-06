@@ -109,7 +109,9 @@ async function loadTabData(tabId) {
                 // La carga de datos ahora usa caché inteligente
                 const y = document.getElementById('yearSelect')?.value;
                 const m = document.getElementById('monthSelect')?.value;
-                const period = (y && m) ? `${y}-${String(m).padStart(2, '0')}` : "all";
+                const period = typeof window.periodFromSelectors === 'function'
+                    ? window.periodFromSelectors('global')
+                    : ((y && m) ? `${y}-${String(m).padStart(2, '0')}` : "all");
 
                 // SOLUCIÃ“N RACE CONDITION: Esperar a que loadFinancesData esté disponible
                 try {
