@@ -1228,6 +1228,8 @@ window.openLexChatModal = function () {
       chip.addEventListener('click', async () => {
         chipsRow.style.display = 'none';
         if (query === '__WAIT_OR_MOVE__') { window.lexWaitOrMoveStart(); return; }
+        // Otro boton: cancela la pregunta pendiente de "¿Espero o me muevo?"
+        window._lexWaitOrMovePending = 0;
         appendUserMessage(query);
         scrollToBottom();
         if (typeof window.handleLexChatMessage === 'function') {
