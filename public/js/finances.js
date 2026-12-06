@@ -2041,8 +2041,7 @@ function _renderTaxReport(reportContent, year, homeState, filteredLoads, filtere
 
   <!-- ─── Action Buttons ──────────────────────────────────────────── -->
   <div class="no-print" style="display:flex;justify-content:center;gap:16px;margin-top:24px;padding-top:16px;border-top:1px solid #000;">
-    <button onclick="window.print()"
-      style="background-color:#1e3a5f !important;color:#fff !important;-webkit-text-fill-color:#fff !important;padding:10px 24px;border-radius:8px;font-weight:bold;border:none;cursor:pointer;font-size:14px;">
+    <button onclick="window.print()" class="sls-btn sls-btn-soft">
       🖨️ Print / Save as PDF
     </button>
     <button onclick="closeReportModal()"
@@ -5400,8 +5399,7 @@ function createCategoryModalIfNeeded() {
 
             <!-- Create Button -->
             <button type="button" onclick="saveCustomCategory()"
-                    class="w-full bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
-                    style="color: white !important; -webkit-text-fill-color: white !important;">
+                    class="w-full sls-btn sls-btn-primary">
               ${t('finances.modal_create_category_btn', 'Save')}
             </button>
             

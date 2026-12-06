@@ -18,6 +18,7 @@ Si la versión de `version.json` es más nueva que la cargada, la app muestra el
 ## Historial
 
 ### App
+- **3.1.0** — Botones uniformes: 5 tipos (principal cian, destacado cian suave, contorno, peligro rojo, premium ámbar) con la misma letra, esquinas y alto en toda la app.
 - **3.0.2** — Botón «Comparar con otra oferta» con el estilo de los demás botones, en cian suave.
 - **3.0.1** — El hospedaje sale de la calculadora (solo en Finanzas); se quita el botón de Lex del panel (queda el ícono flotante).
 - **3.0.0** — Activado para todos: método por día (con fijos del mes), meta diaria y $/hora, comparar ofertas, extras de la carga, Zonas nuevas, reportes por día y por semana, cobro por compañía, campanita, Mi garaje y Configuración en pestañas. `?fijosDia=0` vuelve al modo anterior en ese dispositivo.

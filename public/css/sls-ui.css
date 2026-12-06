@@ -257,6 +257,68 @@ html[data-theme="dark"] body nav .tab-link.tab-pill-active:hover {
 :root:not(#sls) body #compareOffersBtn * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
 :root:not(#sls) body #compareOffersBtn:hover { background: rgba(34, 211, 238, 0.2) !important; }
 
+/* ================================================================
+   SISTEMA DE BOTONES (2026-12-06): 5 tipos, misma letra, esquinas y alto
+   .sls-btn + una variante: -primary (cian solido), -soft (cian suave),
+   -outline (contorno), -danger (rojo), -premium (ambar). -sm = pequeno.
+   ================================================================ */
+:root:not(#sls) body .sls-btn {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
+  min-height: 44px !important; padding: 0 16px !important;
+  border-radius: 6px !important; box-shadow: none !important; background-image: none !important; text-shadow: none !important;
+  font-family: var(--sls-font-title) !important; font-weight: 700 !important; font-size: 15px !important;
+  letter-spacing: 0.08em !important; text-transform: uppercase !important; line-height: 1.1 !important;
+  cursor: pointer !important; text-decoration: none !important; transition: filter .15s, background .15s !important;
+}
+:root:not(#sls) body .sls-btn * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
+/* Ocultos (clase hidden o atributo hidden) siguen ocultos */
+:root:not(#sls) body .sls-btn.hidden, :root:not(#sls) body .sls-btn[hidden] { display: none !important; }
+:root:not(#sls) body .sls-btn.sls-btn-sm { min-height: 34px !important; padding: 0 10px !important; font-size: 13px !important; gap: 6px !important; }
+:root:not(#sls) body .sls-btn:disabled { opacity: .5 !important; cursor: not-allowed !important; }
+/* Principal */
+:root:not(#sls) body .sls-btn-primary {
+  background: var(--sls-accent) !important; color: var(--sls-on-accent) !important; -webkit-text-fill-color: var(--sls-on-accent) !important;
+  border: 1px solid var(--sls-accent) !important;
+}
+:root:not(#sls) body .sls-btn-primary:hover { filter: brightness(1.08) !important; }
+/* Destacado (cian suave) */
+:root:not(#sls) body .sls-btn-soft {
+  background: var(--sls-accent-soft) !important; color: var(--sls-accent-text) !important; -webkit-text-fill-color: var(--sls-accent-text) !important;
+  border: 1px solid var(--sls-accent) !important;
+}
+:root:not(#sls) body .sls-btn-soft:hover { background: rgba(34, 211, 238, 0.2) !important; }
+/* Contorno */
+:root:not(#sls) body .sls-btn-outline,
+:root:not(#sls) body button.bg-gray-500, :root:not(#sls) body button.bg-gray-600,
+:root:not(#sls) body button.bg-gray-700, :root:not(#sls) body button.bg-gray-800 {
+  background: transparent !important; color: var(--sls-text) !important; -webkit-text-fill-color: var(--sls-text) !important;
+  border: 1px solid var(--sls-line-2) !important; box-shadow: none !important; background-image: none !important;
+  border-radius: 6px !important; font-family: var(--sls-font-title) !important; font-weight: 700 !important;
+  letter-spacing: 0.08em !important; text-transform: uppercase !important;
+}
+:root:not(#sls) body .sls-btn-outline:hover { border-color: var(--sls-accent) !important; color: var(--sls-accent-text) !important; -webkit-text-fill-color: var(--sls-accent-text) !important; }
+/* Peligro */
+:root:not(#sls) body .sls-btn-danger,
+:root:not(#sls) body button.bg-red-500, :root:not(#sls) body button.bg-red-600 {
+  background: transparent !important; color: var(--sls-red) !important; -webkit-text-fill-color: var(--sls-red) !important;
+  border: 1px solid var(--sls-red) !important; box-shadow: none !important; background-image: none !important;
+  border-radius: 6px !important; font-family: var(--sls-font-title) !important; font-weight: 700 !important;
+  letter-spacing: 0.08em !important; text-transform: uppercase !important;
+}
+:root:not(#sls) body .sls-btn-danger:hover, :root:not(#sls) body button.bg-red-500:hover, :root:not(#sls) body button.bg-red-600:hover { background: rgba(242, 109, 109, 0.12) !important; }
+/* Premium (ambar: solo planes) */
+:root:not(#sls) body .sls-btn-premium,
+:root:not(#sls) body .sls-plan-cta {
+  background: var(--sls-amber) !important; color: #1A1203 !important; -webkit-text-fill-color: #1A1203 !important;
+  border: 1px solid var(--sls-amber) !important; box-shadow: none !important; background-image: none !important; text-shadow: none !important;
+  border-radius: 6px !important; font-family: var(--sls-font-title) !important; font-weight: 700 !important;
+  letter-spacing: 0.08em !important; text-transform: uppercase !important;
+}
+:root:not(#sls) body .sls-btn-premium:hover, :root:not(#sls) body .sls-plan-cta:hover { filter: brightness(1.06) !important; }
+/* Los botones verdes, azules y morados viejos ya van como principal (regla de arriba);
+   pequenos (marcar pagada) mantienen su tamano */
+
+
 /* ---------- Tablas ---------- */
 :root:not(#sls) body table { border-color: var(--sls-line) !important; }
 :root:not(#sls) body thead, :root:not(#sls) body thead tr, :root:not(#sls) body thead th,
@@ -335,8 +397,6 @@ html[data-theme="dark"] body nav .tab-link.tab-pill-active:hover {
   text-transform: uppercase !important;
 }
 :root:not(#sls) body #filterBtn * { background: none !important; }
-:root:not(#sls) body #exportExcelBtn,
-:root:not(#sls) body button[onclick="updateMap()"],
 :root:not(#sls) body button[onclick="openGoogleMapsDirections()"],
 :root:not(#sls) body button[onclick="window.openLexChatModal()"] {
   background: transparent !important;
@@ -729,8 +789,7 @@ html[data-theme] body header .gradient-text,
   text-transform: uppercase !important;
 }
 :root:not(#sls) body button[onclick="loadUserConfiguration()"],
-:root:not(#sls) body button[onclick^="loadVehicleTemplate"],
-:root:not(#sls) body #upgradePlanLink {
+:root:not(#sls) body button[onclick^="loadVehicleTemplate"] {
   background: transparent !important;
   background-image: none !important;
   color: var(--sls-text) !important;
@@ -743,7 +802,6 @@ html[data-theme] body header .gradient-text,
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
 }
-:root:not(#sls) body #upgradePlanLink { border-color: var(--sls-accent) !important; }
 
 /* ---------- Restos naranjas (Zonas y Configuración) ---------- */
 /* Píldoras de filtro de notas */
@@ -764,17 +822,7 @@ html[data-theme] body header .gradient-text,
   -webkit-text-fill-color: var(--sls-text) !important;
   border-color: var(--sls-accent) !important;
 }
-/* Botón Imprimir reporte (estilo en línea naranja) */
-:root:not(#sls) body button[onclick="printZonesReport()"] {
-  background: transparent !important;
-  color: var(--sls-text) !important;
-  -webkit-text-fill-color: var(--sls-text) !important;
-  border: 1px solid var(--sls-line-2) !important;
-  font-family: var(--sls-font-title) !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
-}
+/* Botón Imprimir reporte: ahora es .sls-btn-soft (sistema de botones) */
 /* Textos de tabla vacía / cargando */
 :root:not(#sls) body td.text-gray-500,
 :root:not(#sls) body td.text-gray-400 {
