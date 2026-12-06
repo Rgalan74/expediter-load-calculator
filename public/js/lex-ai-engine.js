@@ -965,9 +965,15 @@ RESPONSE FORMAT:
             : active
                 ? (isEs ? 'Tomaré la oferta que tienes en la calculadora.' : "I'll use the offer in your calculator.")
                 : (isEs ? 'No veo ofertas: si tienes alguna, calcúlala y pulsa **Comparar** (hasta 3) antes de contestarme.' : "I don't see offers: if you have some, calculate them and press **Compare** (up to 3) before answering.");
-        const donde = last?.destinationState
-            ? (isEs ? ` (si no me dices, asumo **${last.destinationState}**, donde entregaste tu última carga)` : ` (if you don't say, I'll assume **${last.destinationState}**, where you delivered your last load)`)
-            : '';
+        // Referencia si no lo dice: el pickup de sus ofertas; si no hay, la ultima entrega
+        const _snap = !offers.length && active && typeof window.compareOffersSnapshot === 'function' ? window.compareOffersSnapshot() : null;
+        const _pick = typeof window.offerOriginState === 'function'
+            ? ((offers.length ? offers : (_snap ? [_snap] : [])).map(o => window.offerOriginState(o)).find(Boolean) || '') : '';
+        const donde = _pick
+            ? (isEs ? ` (si no me dices, asumo **${_pick}**, el origen de tu oferta)` : ` (if you don't say, I'll assume **${_pick}**, your offer's pickup)`)
+            : last?.destinationState
+                ? (isEs ? ` (si no me dices, asumo **${last.destinationState}**, donde entregaste tu última carga; si te moviste, dímelo)` : ` (if you don't say, I'll assume **${last.destinationState}**, where you delivered your last load; if you moved, tell me)`)
+                : '';
         if (reply) reply(isEs
             ? `🧭 **¿Esperar o moverte?** Dime en una línea:\n• **Dónde estás**${donde}\n• **Cuánto llevas esperando**\n• Algo más que deba saber (cansancio, clima, cita…)\n\nEjemplo: *Miami FL, 1 día, viene el fin de semana*\n\n${ofertas}`
             : `🧭 **Wait or move?** Tell me in one line:\n• **Where you are**${donde}\n• **How long you've been waiting**\n• Anything else I should know (tired, weather, appointment…)\n\nExample: *Miami FL, 1 day, weekend coming*\n\n${ofertas}`);

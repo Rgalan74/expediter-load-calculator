@@ -11,6 +11,17 @@
   const money = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(Number(n) || 0)).toLocaleString('en-US');
   const r2 = n => (Math.round((Number(n) || 0) * 100) / 100).toFixed(2);
 
+  // Estado del pickup de una oferta ("Miami, FL" -> "FL")
+  function offerOriginState(o) {
+    if (!o) return '';
+    if (o.originState) return o.originState;
+    const s = String(o.origin || '');
+    const m = s.match(/,\s*([A-Z]{2})\b/);
+    if (m) return m[1];
+    return typeof window.getStateCode === 'function' ? (window.getStateCode(s) || '') : '';
+  }
+  window.offerOriginState = offerOriginState;
+
   // Lo que el historial dice de un estado como punto de SALIDA
   function stateOutlook(st) {
     const es = isEs();
@@ -50,7 +61,12 @@
     const dias = es ? ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const weekend = now.getDay() === 0 || now.getDay() === 6 || (now.getDay() === 5 && now.getHours() >= 14);
     const last = window._userLastLoad;
-    const current = opts.currentState || last?.destinationState || '';
+    // Donde esta (decision de Ricardo, 2026-12-05): lo que diga el conductor; si no,
+    // el ORIGEN (pickup) de sus ofertas; solo sin ofertas, el destino de la ultima
+    // carga (puede haberse movido vacio desde entonces).
+    const pickupState = (Array.isArray(opts.offers) ? opts.offers : []).map(o => offerOriginState(o)).find(Boolean) || '';
+    const current = opts.currentState || pickupState || last?.destinationState || '';
+    const currentSrc = opts.currentState ? 'user' : pickupState ? 'pickup' : (last?.destinationState ? 'last' : '');
     const fixedMonthly = typeof window.configFixedMonthly === 'function' ? window.configFixedMonthly() : 0;
     const perDay = fixedMonthly > 0 ? fixedMonthly / 30 : 0;
     const goal = typeof window.dailyProfitGoal === 'function' ? window.dailyProfitGoal() : 0;
@@ -65,8 +81,8 @@
       ? `- Ahora: ${dias[now.getDay()]} ${now.toLocaleDateString('es')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}${weekend ? ' (fin de semana: menos cargas)' : ''}`
       : `- Now: ${dias[now.getDay()]} ${now.toLocaleDateString('en-US')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}${weekend ? ' (weekend: fewer loads)' : ''}`);
     L.push(es
-      ? `- Dónde está: ${current || 'no lo sé'}${!opts.currentState && last ? ` (destino de su última carga, ${last.destination}, ${last.date})` : ''}`
-      : `- Where: ${current || 'unknown'}${!opts.currentState && last ? ` (destination of last load, ${last.destination}, ${last.date})` : ''}`);
+      ? `- Dónde está: ${current || 'no lo sé'}${currentSrc === 'pickup' ? ' (origen/pickup de sus ofertas)' : currentSrc === 'last' ? ` (destino de su última carga, ${last.destination}, ${last.date}; puede haberse movido desde entonces)` : ''}`
+      : `- Where: ${current || 'unknown'}${currentSrc === 'pickup' ? ' (origin/pickup of the offers)' : currentSrc === 'last' ? ` (destination of last load, ${last.destination}, ${last.date}; may have moved since)` : ''}`);
     if (opts.waitingDays) L.push(es ? `- Lleva esperando: ${opts.waitingDays} días` : `- Waiting so far: ${opts.waitingDays} days`);
     if (perDay > 0) L.push(es ? `- Cada día parado le cuesta ${money(perDay)} de fijos (${money(fixedMonthly)}/mes ÷ 30)` : `- Each idle day costs ${money(perDay)} in fixed costs (${money(fixedMonthly)}/mo ÷ 30)`);
     if (goal > 0) L.push(es ? `- Su meta de ganancia: ${money(goal)} por día de carga` : `- Profit goal: ${money(goal)} per load day`);
