@@ -1,0 +1,24 @@
+# Versiones
+
+La **app** y la **web** llevan cada una su propio número, con el formato `X.Y.Z`:
+
+| Número | Cuándo sube |
+|---|---|
+| **X** | Cambio grande: rediseño o etapa nueva |
+| **Y** | Función nueva |
+| **Z** | Arreglo pequeño |
+
+## Dónde se cambia
+
+- **App:** `window.SLS_APP_VERSION` en `public/js/app-version.js`, `"app"` en `public/version.json` y el `?v=` de `app-version.js` en `public/app.html`.
+- **Web:** `"web"` en `public/version.json` y el texto `Web vX.Y.Z` del pie de página en todas las páginas (`data-web-version`).
+
+Si la versión de `version.json` es más nueva que la cargada, la app muestra el aviso «Hay una versión nueva — Actualizar».
+
+## Historial
+
+### App
+- **2.0.0** — Inicio de la numeración (app con el rediseño azul).
+
+### Web
+- **1.0.0** — Inicio de la numeración.
