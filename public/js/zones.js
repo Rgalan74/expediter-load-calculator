@@ -283,7 +283,7 @@ function renderZonesTableTest(body) {
         const tr = document.createElement('tr');
         tr.className = 'border-b transition';
         tr.style.cursor = 'pointer';
-        tr.onclick = () => { if (typeof showStateInfo === 'function') showStateInfo(r.state, rpmPorEstado[r.state] || 0, resumenPorEstado[r.state], true); };
+        tr.onclick = () => window.zonesShowState(r.state);
         const trap = r.arrive > 0 && r.avgRpm > 0 && r.avgRpm < r.arrive * 0.9;
         const dot = r.score < 0 ? '<span style="opacity:.4">—</span>'
             : `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${r.score >= 50 ? '#16a34a' : r.score >= 25 ? '#facc15' : '#dc2626'}"></span>`;
@@ -291,12 +291,152 @@ function renderZonesTableTest(body) {
             <td class="p-3 font-bold">${r.state}</td>
             <td class="p-3 font-mono">${money(r.arrive)}${r.arriveCount ? ` <span style="opacity:.5;font-size:11px">(${r.arriveCount})</span>` : ''}</td>
             <td class="p-3 font-mono font-bold">${money(r.avgRpm)}${trap ? ' <span title="' + (es ? 'Paga menos salir que llegar' : 'Leaving pays less than arriving') + '">⚠️</span>' : ''}</td>
-            <td class="p-3">${r.wait >= 0 ? `${(Math.round(r.wait * 10) / 10)} ${es ? 'días' : 'days'} <span style="opacity:.5;font-size:11px">(${r.waitN})</span>` : '<span style="opacity:.4">—</span>'}</td>
+            <td class="p-3">${r.wait >= 0 ? `${_zDias(r.wait)} <span style="opacity:.5;font-size:11px">(${r.waitN})</span>` : '<span style="opacity:.4">—</span>'}</td>
             <td class="p-3">${r.count}</td>
             <td class="p-3 text-center">${dot}</td>`;
         body.appendChild(tr);
     });
+    renderZonesSummary();
 }
+
+// ================================================================
+// ZONAS FASE 2 (prueba ?fijosDia=1, 2026-12-05): tarjetas resumen,
+// pestañas Estados | Ciudades | Notas, ficha del estado con Lex y,
+// en el telefono, la ficha sale desde abajo.
+// ================================================================
+const _zEs = () => (window.i18n?.currentLang || 'en') === 'es';
+const _zDias = n => { const v = Math.round(n * 10) / 10; return `${v} ${_zEs() ? (v === 1 ? 'día' : 'días') : (v === 1 ? 'day' : 'days')}`; };
+const _zEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Estado de una nota de mercado ("Miami, Florida, EE. UU." -> "FL")
+const _Z_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '));
+function zonesNoteState(n) {
+    const d = String(n.destination || n.key || '').trim();
+    // "Bay City, MI, USA" -> MI; "Miami, Florida, EE. UU." no debe dar "EE"
+    for (const m of d.matchAll(/,\s*([A-Za-z]{2})\b/g)) {
+        const c = m[1].toUpperCase();
+        if (_Z_STATES.has(c)) return c;
+    }
+    if (/^[A-Za-z]{2}$/.test(d) && _Z_STATES.has(d.toUpperCase())) return d.toUpperCase();
+    const g = typeof window.getStateCode === 'function' ? window.getStateCode(d) : '';
+    if (g && _Z_STATES.has(g)) return g;
+    const last = (d.split(/\s+/).pop() || '').toUpperCase();
+    return _Z_STATES.has(last) ? last : '';
+}
+
+function zonesStateData(st) {
+    const out = resumenPorEstado[st];
+    const arr = (window._zonesArrive || {})[st];
+    const w = (window._zonesWait || {})[st];
+    return {
+        arrive: arr ? arr.rpm : 0, arriveCount: arr ? arr.count : 0,
+        leave: out ? (rpmPorEstado[st] || 0) : 0, count: out ? out.count : 0,
+        wait: w ? w.avgDays : -1, waitN: w ? w.n : 0,
+        score: scorePorEstado[st]
+    };
+}
+
+// Ficha del estado (panel lateral y hoja del telefono)
+function zonesStateCardHTML(st) {
+    const es = _zEs();
+    const d = zonesStateData(st);
+    const zone = d.score === undefined ? null : getZoneFromScore(d.score);
+    const trap = d.arrive > 0 && d.leave > 0 && d.leave < d.arrive * 0.9;
+    const row = (label, value) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(148,163,184,.15)"><span style="opacity:.75">${label}</span><span style="font-weight:700">${value}</span></div>`;
+    const notes = (window.currentMarketNotes || []).filter(n => zonesNoteState(n) === st).slice(0, 3);
+    return `
+      <div style="text-align:center;margin-bottom:8px">
+        <div style="font-size:28px;font-weight:800">${st}</div>
+        ${zone ? `<div style="font-weight:700">${zone.icon} ${zone.label}</div>` : ''}
+        ${d.count > 0 && d.count < 3 ? `<div style="font-size:12px;opacity:.7">⚠️ ${es ? 'Pocas cargas' : 'Few loads'} (${d.count})</div>` : ''}
+      </div>
+      ${row(es ? 'Llegar (RPM)' : 'Arrive (RPM)', d.arrive > 0 ? `$${d.arrive.toFixed(2)} <span style="opacity:.5;font-weight:400">(${d.arriveCount})</span>` : '—')}
+      ${row(es ? 'Salir (RPM)' : 'Leave (RPM)', d.leave > 0 ? `$${d.leave.toFixed(2)}${trap ? ' ⚠️' : ''} <span style="opacity:.5;font-weight:400">(${d.count})</span>` : '—')}
+      ${row(es ? 'Espera típica' : 'Typical wait', d.wait >= 0 ? `${_zDias(d.wait)} <span style="opacity:.5;font-weight:400">(${d.waitN})</span>` : '—')}
+      ${trap ? `<div style="margin-top:8px;font-size:13px;color:#fbbf24">⚠️ ${es ? 'Salir paga menos que llegar: cobra más al venir o planea la salida.' : 'Leaving pays less than arriving: charge more coming in or plan your exit.'}</div>` : ''}
+      ${notes.length ? `<div style="margin-top:10px;font-size:13px"><div style="font-weight:700;margin-bottom:4px">📝 ${es ? 'Tus notas' : 'Your notes'}</div>${notes.map(n => `<div style="opacity:.85;margin-bottom:4px">• ${_zEsc(n.note || n.text || '')}</div>`).join('')}</div>` : ''}
+      <button type="button" onclick="zonesAskWaitOrMove('${st}')" style="margin-top:12px;width:100%;min-height:42px;border-radius:10px;border:1px solid rgba(34,211,238,.6);background:rgba(34,211,238,.1);color:#22D3EE;font-weight:700;cursor:pointer">🧭 ${es ? '¿Espero o me muevo desde aquí?' : 'Wait or move from here?'}</button>`;
+}
+
+// Abre Lex con "¿Espero o me muevo?" y el estado ya puesto
+window.zonesAskWaitOrMove = function (st) {
+    document.getElementById('zonesSheet')?.remove();
+    window._lexWaitOrMoveState = st;
+    if (typeof window.openLexChatModal === 'function') window.openLexChatModal();
+    setTimeout(() => { if (typeof window.lexWaitOrMoveStart === 'function') window.lexWaitOrMoveStart(); }, 900);
+};
+
+// Telefono: la ficha sale desde abajo
+function zonesOpenSheet(st) {
+    document.getElementById('zonesSheet')?.remove();
+    const ov = document.createElement('div');
+    ov.id = 'zonesSheet';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(2,6,23,.6);display:flex;align-items:flex-end;';
+    ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+    const box = document.createElement('div');
+    box.style.cssText = 'width:100%;max-height:80vh;overflow:auto;background:#0b1220;border-top:2px solid rgba(34,211,238,.6);border-radius:16px 16px 0 0;padding:14px 16px 24px;color:#e5e7eb;';
+    box.innerHTML = `<div style="width:40px;height:4px;border-radius:2px;background:#374151;margin:0 auto 10px"></div>${zonesStateCardHTML(st)}`;
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+}
+
+// Tarjetas resumen + pestañas (se construyen una vez)
+function renderZonesSummary() {
+    const es = _zEs();
+    const section = document.getElementById('zones');
+    const wrap = section?.firstElementChild;
+    if (!wrap) return;
+    let top = document.getElementById('zonesTestTop');
+    if (!top) {
+        top = document.createElement('div');
+        top.id = 'zonesTestTop';
+        const header = wrap.querySelector('.section-header');
+        if (header && header.nextSibling) wrap.insertBefore(top, header.nextSibling); else wrap.prepend(top);
+        // Agrupar bloques de la pagina por pestaña
+        Array.from(wrap.children).forEach(el => {
+            if (el === top || el.classList.contains('section-header')) return;
+            if (el.querySelector('#citiesMap')) el.dataset.zgroup = 'ciudades';
+            else if (el.querySelector('#marketNotesList, #marketNotesSearch, textarea') || el.id === 'marketNotesList') el.dataset.zgroup = 'notas';
+            else el.dataset.zgroup = 'estados';
+        });
+    }
+    const states = Object.keys(resumenPorEstado).map(st => ({ st, ...zonesStateData(st) }));
+    const best = states.filter(s => s.count >= 3 && s.leave > 0).sort((a, b) => b.leave - a.leave).slice(0, 3);
+    const traps = states.filter(s => s.count >= 3 && s.leave > 0 && ((s.arrive > 0 && s.leave < s.arrive * 0.9) || (s.score !== undefined && s.score < 25)))
+        .sort((a, b) => a.leave - b.leave).slice(0, 3);
+    const waits = Object.entries(window._zonesWait || {}).filter(([, w]) => w.n >= 2).sort((a, b) => b[1].avgDays - a[1].avgDays).slice(0, 3);
+    const chip = (st, txt) => `<button type="button" onclick="zonesShowState('${st}')" style="background:none;border:none;color:inherit;cursor:pointer;padding:0;text-align:left"><b>${st}</b> ${txt}</button>`;
+    const card = (title, color, items, empty) => `<div style="flex:1;min-width:200px;padding:12px 14px;border-radius:12px;border:1px solid ${color}55;background:${color}12">
+        <div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:${color};font-weight:700;margin-bottom:6px">${title}</div>
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:15px">${items.length ? items.join('') : `<span style="opacity:.6">${empty}</span>`}</div></div>`;
+    const tab = (key, label) => `<button type="button" data-ztab="${key}" onclick="zonesSetTab('${key}')" style="padding:8px 16px;border-radius:999px;border:1px solid rgba(34,211,238,.5);background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer">${label}</button>`;
+    top.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+        ${card(es ? '🟢 Mejores salidas' : '🟢 Best exits', '#34d399', best.map(s => chip(s.st, `$${s.leave.toFixed(2)}`)), es ? 'Faltan datos (3+ cargas)' : 'Not enough data (3+ loads)')}
+        ${card(es ? '🔴 Trampas' : '🔴 Traps', '#f87171', traps.map(s => chip(s.st, s.arrive > 0 ? `$${s.arrive.toFixed(2)} → $${s.leave.toFixed(2)}` : `$${s.leave.toFixed(2)}`)), es ? 'Ninguna por ahora' : 'None for now')}
+        ${card(es ? '⏳ Más espera' : '⏳ Longest wait', '#fbbf24', waits.map(([st, w]) => chip(st, _zDias(w.avgDays))), es ? 'Faltan datos' : 'Not enough data')}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        ${tab('estados', es ? 'Estados' : 'States')}${tab('ciudades', es ? 'Ciudades' : 'Cities')}${tab('notas', es ? 'Notas' : 'Notes')}
+      </div>`;
+    zonesSetTab(window._zonesTab || 'estados');
+}
+
+window.zonesSetTab = function (key) {
+    window._zonesTab = key;
+    document.querySelectorAll('#zones [data-zgroup]').forEach(el => { el.style.display = el.dataset.zgroup === key ? '' : 'none'; });
+    document.querySelectorAll('#zonesTestTop [data-ztab]').forEach(b => {
+        const on = b.dataset.ztab === key;
+        b.style.background = on ? '#22D3EE' : 'transparent';
+        b.style.color = on ? '#06222A' : '#cbd5e1';
+    });
+    if (key === 'ciudades') setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
+};
+
+// Tocar un estado en las tarjetas o la tabla
+window.zonesShowState = function (st) {
+    showStateInfo(st, rpmPorEstado[st] || 0, resumenPorEstado[st], true);
+};
 
 // Renderizar tabla de zonas
 function renderZonesTable() {
@@ -540,6 +680,12 @@ function setupInfoPanel() {
 // Funcin para mostrar informacin del estado
 function showStateInfo(stateCode, rpm, resumen, isClick = false) {
     const detailsDiv = document.getElementById('stateDetails');
+    // Prueba: ficha con llegar / salir / espera / notas / Lex; en el telefono, hoja desde abajo
+    if (zonesTestMode()) {
+        if (detailsDiv) detailsDiv.innerHTML = `<div style="text-align:left">${zonesStateCardHTML(stateCode)}</div>`;
+        if (isClick && window.innerWidth < 1024) zonesOpenSheet(stateCode);
+        return;
+    }
     if (!detailsDiv) return;
 
     // Obtener score del estado — si no existe, derivar del color actual del SVG

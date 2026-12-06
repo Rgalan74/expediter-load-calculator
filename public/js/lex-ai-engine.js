@@ -973,7 +973,10 @@ RESPONSE FORMAT:
         const _snap = !offers.length && active && typeof window.compareOffersSnapshot === 'function' ? window.compareOffersSnapshot() : null;
         const _pick = typeof window.offerOriginState === 'function'
             ? ((offers.length ? offers : (_snap ? [_snap] : [])).map(o => window.offerOriginState(o)).find(Boolean) || '') : '';
-        const donde = _pick
+        const _fromZones = window._lexWaitOrMoveState || '';
+        const donde = _fromZones
+            ? (isEs ? ` (desde Zonas: **${_fromZones}**)` : ` (from Zones: **${_fromZones}**)`)
+            : _pick
             ? (isEs ? ` (si no me dices, asumo **${_pick}**, el origen de tu oferta)` : ` (if you don't say, I'll assume **${_pick}**, your offer's pickup)`)
             : last?.destinationState
                 ? (isEs ? ` (si no me dices, asumo **${last.destinationState}**, donde entregaste tu última carga; si te moviste, dímelo)` : ` (if you don't say, I'll assume **${last.destinationState}**, where you delivered your last load; if you moved, tell me)`)
@@ -990,6 +993,9 @@ RESPONSE FORMAT:
         const m = T.match(/\b([A-Z]{2})\b/);
         if (m) st = m[1];
         if (!st && typeof window.getStateCode === 'function') st = window.getStateCode(T) || '';
+        // Desde Zonas: el estado que toco el conductor
+        if (!st && window._lexWaitOrMoveState) st = window._lexWaitOrMoveState;
+        window._lexWaitOrMoveState = '';
         let dias = 0;
         const d = T.match(/(\d+(?:[.,]\d+)?)\s*(?:d[ií]as?|days?)\b/i);
         const h = T.match(/(\d+(?:[.,]\d+)?)\s*(?:h|hrs?|horas?|hours?)\b/i);
