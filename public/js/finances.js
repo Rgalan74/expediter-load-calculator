@@ -1250,8 +1250,9 @@ function _renderTaxReport(reportContent, year, homeState, filteredLoads, filtere
   const periodLabel = `Tax Year ${year} (Jan 1 – Dec 31)`;
 
   // ─── IRS Mileage Rates ───────────────────────────────────────────────
-  const mileageRates = { "2022": 0.585, "2023": 0.655, "2024": 0.67, "2025": 0.70 };
-  const mileageRate = mileageRates[year] || 0.70;
+  // IRS: 2022 tuvo dos tarifas (58.5 ene-jun / 62.5 jul-dic); 2026 = 72.5 (IR-2025-128)
+  const mileageRates = { "2022": 0.585, "2023": 0.655, "2024": 0.67, "2025": 0.70, "2026": 0.725 };
+  const mileageRate = mileageRates[year] || 0.725;
 
   // ─── Part I — Income ────────────────────────────────────────────────
   const grossReceipts = filteredLoads.reduce((s, l) => s + (Number(l.totalCharge) || 0), 0);
@@ -1281,8 +1282,14 @@ function _renderTaxReport(reportContent, year, homeState, filteredLoads, filtere
     }
   });
 
-  // DOT-regulated drivers: meals 80% deductible (IRC §274(n)(3)), not 50%
-  const mealsDeductible = exp.food * 0.80;
+  // Comidas: el 80% (IRC §274(n)(3)) es para choferes bajo las horas de servicio del
+  // DOT, en general vehiculos de mas de 10,000 lb (box truck, semi, hotshot con
+  // remolque). Una cargo van / sprinter normalmente no lo esta: 50%.
+  const _vType = String(window.currentUser?.profileData?.vehicleType || 'van').toLowerCase();
+  const mealsDot = ['boxtruck', 'semi', 'hotshot'].includes(_vType);
+  const mealsPct = mealsDot ? 0.80 : 0.50;
+  const mealsPctTxt = mealsDot ? '80%' : '50%';
+  const mealsDeductible = exp.food * mealsPct;
   const lodgingDeductible = exp.lodging; // 100%
 
   // Standard Mileage vs Actual
@@ -1300,7 +1307,7 @@ function _renderTaxReport(reportContent, year, homeState, filteredLoads, filtere
   const line23 = useStandard ? 0 : exp.permits;
   // Line 24a — Travel (lodging, 100%)
   const line24a = lodgingDeductible;
-  // Line 24b — Deductible Meals (80% DOT rule)
+  // Line 24b — Deductible Meals (80% DOT HOS / 50% otherwise)
   const line24b = mealsDeductible;
   // Line 27a — Other (tolls always deductible; car payment goes here as note)
   const line27a = exp.tolls + exp.other;
@@ -1316,7 +1323,9 @@ function _renderTaxReport(reportContent, year, homeState, filteredLoads, filtere
   // Line 2: net profit from Sch C
   // Line 4a: net earnings × 92.35%
   const netEarningsSE = Math.max(0, netProfit) * 0.9235;
-  const ssTaxableWageBase = year >= "2024" ? 168600 : 160200;
+  // SSA: 2023 160,200 · 2024 168,600 · 2025 176,100 · 2026 184,500
+  const ssBases = { "2023": 160200, "2024": 168600, "2025": 176100, "2026": 184500 };
+  const ssTaxableWageBase = ssBases[year] || (year > "2026" ? 184500 : 160200);
   const ssWages = Math.min(netEarningsSE, ssTaxableWageBase);
   const ssTax = ssWages * 0.124;          // 12.4% Social Security
   const medicareTax = netEarningsSE * 0.029; // 2.9% Medicare (no cap)
@@ -1468,8 +1477,8 @@ function _renderTaxReport(reportContent, year, homeState, filteredLoads, filtere
     </tr>
     <tr>
       <td colspan="2" style="border:1px solid #000;padding:4px 6px;">
-        <strong>H</strong> Did you start or acquire this business in ${year}? &nbsp; ☐ Yes &nbsp; ☑ No &nbsp;&nbsp;
-        <strong>I</strong> Did you make any payments requiring Form 1099? &nbsp; ☐ Yes &nbsp; ☑ No
+        <strong>H</strong> Did you start or acquire this business in ${year}? &nbsp; ☐ Yes &nbsp; ☐ No &nbsp;&nbsp;
+        <strong>I</strong> Did you make any payments requiring Form 1099? &nbsp; ☐ Yes &nbsp; ☐ No
       </td>
     </tr>
   </table>
@@ -1525,6 +1534,7 @@ function _renderTaxReport(reportContent, year, homeState, filteredLoads, filtere
       <td colspan="4" style="font-size:10px;padding:4px 8px;">
         ⚠ <strong>Note:</strong> Tolls ($${fmt(exp.tolls)}) are deductible <em>in addition to</em> the Standard Mileage rate (IRS Rev. Proc. 2010-51).
         Under Standard Mileage, fuel/maintenance/insurance/permits are <em>already included</em> in the rate and cannot be deducted separately.
+        <strong>IRS rules on switching:</strong> the standard rate must be chosen in the first year the vehicle is used for business; if you used actual expenses with accelerated depreciation (MACRS / §179), you cannot switch to the standard rate later. The comparison is a guide — confirm the method with your CPA.
         ${useStandard ? `Savings vs. Actual: <strong>$${fmt(standardMileageDeduction - actualVehicleExpenses)}</strong>` : `Savings vs. Standard: <strong>$${fmt(actualVehicleExpenses - standardMileageDeduction)}</strong>`}
       </td>
     </tr>
@@ -1595,9 +1605,9 @@ function _renderTaxReport(reportContent, year, homeState, filteredLoads, filtere
       <tr class="${exp.food > 0 ? 'highlight-row' : ''}">
         <td class="val">24b</td>
         <td>
-          <strong>Deductible meals — 80% (DOT rule)</strong><br>
-          <span class="note">IRC §274(n)(3): DOT-regulated HOS drivers deduct 80%, not 50%.</span><br>
-          <span class="note">Actual meals: $${fmt(exp.food)} × 80% = $${fmt(mealsDeductible)}</span>
+          <strong>Deductible meals — ${mealsPctTxt}</strong><br>
+          <span class="note">${mealsDot ? 'IRC §274(n)(3): drivers subject to DOT Hours of Service deduct 80%.' : 'Cargo vans / sprinters under 10,001 lb are usually NOT subject to DOT Hours of Service: 50%. If yours is, ask your CPA about 80%.'}</span><br>
+          <span class="note">Actual meals: $${fmt(exp.food)} × ${mealsPctTxt} = $${fmt(mealsDeductible)}</span>
         </td>
         <td class="val">${fmt(line24b)}</td>
       </tr>
@@ -1916,8 +1926,8 @@ function _renderTaxReport(reportContent, year, homeState, filteredLoads, filtere
     </tr>` : ''}
     ${line24b > 0 ? `
     <tr class="highlight-row">
-      <td>Meals — Line 24b (80% DOT rule)</td>
-      <td class="note">Actual meals $${fmt(exp.food)} × 80% — IRC §274(n)(3) DOT drivers</td>
+      <td>Meals — Line 24b (${mealsPctTxt})</td>
+      <td class="note">Actual meals $${fmt(exp.food)} × ${mealsPctTxt} — ${mealsDot ? 'IRC §274(n)(3) DOT HOS drivers' : 'not under DOT HOS (vehicle under 10,001 lb)'}</td>
       <td class="val">(${fmt(line24b)})</td>
     </tr>` : ''}
     ${line15 > 0 ? `
@@ -2024,7 +2034,8 @@ function _renderTaxReport(reportContent, year, homeState, filteredLoads, filtere
   <div style="border:1px solid #000;padding:10px;margin-top:16px;font-size:10px;background-color:#fffbeb !important;">
     <strong>⚠ IMPORTANT DISCLAIMER:</strong> This report is generated from your load and expense data for informational and preparation purposes only.
     It does <strong>not</strong> constitute tax advice. Tax laws change annually. Always verify rates, deductions, and thresholds with a licensed CPA or tax professional
-    before filing. This tool uses the <strong>80% meal deduction rate</strong> for DOT-regulated drivers subject to Hours of Service (HOS) rules under IRC §274(n)(3).
+    before filing. Meals use <strong>${mealsPctTxt}</strong> based on your vehicle type in Settings: 80% (IRC §274(n)(3)) only applies to drivers subject to DOT Hours of Service, usually vehicles over 10,000 lb; cargo vans are usually 50%.
+    The estimated income tax is a rough 22% estimate that ignores the standard deduction, credits and other income — your CPA will compute the real amount.
     Car payment principal is <strong>not</strong> deductible — only the interest portion (Line 16b) and/or depreciation (Form 4562 / §179).
   </div>
 
