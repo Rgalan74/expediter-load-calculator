@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Visible Costs vs Hidden Costs | Smart Load Academy</title>
-    <meta name="description" content="Which costs you see every day, which ones slip by, and how to calculate your real cost per mile.">
+    <meta name="description" content="Which costs you see every day, which ones slip by, and how to work out what a load costs you, with fixed costs per day.">
     <link rel="icon" type="image/png" href="/img/logo-app.png">
     <link href="/css/tailwind-built.css?v=1" rel="stylesheet">
     <link rel="stylesheet" href="/academy/css/academy.css">
@@ -24,7 +24,7 @@
     <meta property="og:locale" content="en_US">
     <meta property="og:url" content="https://smartloadsolution.com/en/academy/module-1/lesson-2.html">
     <meta property="og:title" content="Visible Costs vs Hidden Costs | Smart Load Academy">
-    <meta property="og:description" content="Which costs you see every day, which ones slip by, and how to calculate your real cost per mile.">
+    <meta property="og:description" content="Which costs you see every day, which ones slip by, and how to work out what a load costs you, with fixed costs per day.">
     <meta property="og:image" content="https://smartloadsolution.com/img/og-en.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="alternate" hreflang="es" href="https://smartloadsolution.com/academy/module-1/lesson-2.html">
@@ -65,19 +65,19 @@
     <section class="al-learn">
         <div class="al-learn-title">What you will learn</div>
         <ol>
-            <li>Which costs you see every day and which ones slip by.</li>
-            <li>Why your cost per mile changes with the miles you run each month.</li>
-            <li>How to calculate your real cost per mile and put it in the app.</li>
+            <li>Which costs you see every day and which ones slip past you.</li>
+            <li>Why the app spreads your fixed costs by day, not by mile.</li>
+            <li>How to work out what a load costs you and put it in the app.</li>
         </ol>
     </section>
 
     <!-- 01 -->
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">01</span>The problem</h2>
-        <p>Most drivers count fuel and tolls, because that is what they pay with the card every day. But the van payment, insurance, wear and tear and lodging on the road also come out of every load, even if you don't see them at the time.</p>
+        <p>Almost every driver counts fuel and tolls, because that's what they pay with the card every day. But the van payment, insurance and wear and tear also come out of every load, even if you don't see them at the moment.</p>
 
         <figure class="al-figure">
-            <svg viewBox="0 0 720 340" role="img" aria-label="Visible costs: fuel and tolls. Hidden costs: vehicle payment, insurance, permits, maintenance, tires and repairs, depreciation and lodging.">
+            <svg viewBox="0 0 720 340" role="img" aria-label="Visible costs: fuel and tolls. Hidden costs: vehicle payment, insurance, permits, maintenance, tires and repairs, and depreciation.">
                 <defs>
                     <linearGradient id="alWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity="0.16"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0.02"/></linearGradient>
                 </defs>
@@ -90,12 +90,11 @@
                 <text x="24" y="122" fill="#67E8F9" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="1.5">WHAT YOU PAY EVEN IF YOU DON'T SEE IT</text>
                 <g font-family="Inter, sans-serif" font-size="15" fill="#ECEEF2">
                     <text x="250" y="160">Vehicle payment</text>
-                    <text x="390" y="160">Insurance</text>
+                    <text x="395" y="160">Insurance</text>
                     <text x="236" y="198">Permits</text>
                     <text x="340" y="198">Maintenance</text>
-                    <text x="270" y="236">Tires and repairs</text>
+                    <text x="250" y="236">Tires and repairs</text>
                     <text x="300" y="274">Depreciation</text>
-                    <text x="310" y="306">Lodging</text>
                 </g>
             </svg>
             <figcaption>What you pay every day is just the tip. The rest also comes out of every load.</figcaption>
@@ -110,7 +109,7 @@
     <!-- 02 -->
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">02</span>An example with numbers</h2>
-        <p>A gas cargo van running <strong>8,000 miles a month</strong>. These are example numbers: yours will be different, and at the end of the lesson you calculate your own.</p>
+        <p>A gas cargo van. These are example numbers: yours will be different, and at the end of the lesson you'll work out your own.</p>
 
         <table class="al-table">
             <caption>Costs that depend on miles</caption>
@@ -122,142 +121,139 @@
         </table>
 
         <table class="al-table">
-            <caption>Fixed monthly costs (you pay them even if you don't drive)</caption>
+            <caption>Monthly fixed costs (you pay them even if you don't roll)</caption>
             <tr><td>Vehicle payment</td><td class="al-num-cell">$900</td></tr>
             <tr><td>Insurance</td><td class="al-num-cell">$850</td></tr>
             <tr><td>Permits and licenses</td><td class="al-num-cell">$40</td></tr>
             <tr><td>Phone, internet and apps</td><td class="al-num-cell">$120</td></tr>
-            <tr><td><strong>Monthly total</strong></td><td class="al-num-cell">$1,910</td></tr>
-            <tr class="al-total"><td>Per mile<span class="al-sub">$1,910 ÷ 8,000 miles</span></td><td class="al-num-cell">$0.239 /mi</td></tr>
+            <tr><td><strong>Total per month</strong></td><td class="al-num-cell">$1,910</td></tr>
+            <tr class="al-total"><td>Per day<span class="al-sub">$1,910 ÷ 30 days</span></td><td class="al-num-cell">$64 /day</td></tr>
         </table>
 
-        <table class="al-table">
-            <caption>On the road</caption>
-            <tr class="al-total"><td>Lodging<span class="al-sub">$400 a month ÷ 8,000 miles</span></td><td class="al-num-cell">$0.050 /mi</td></tr>
-        </table>
         <div class="al-callout">
-            <div class="al-callout-label">What about food?</div>
-            <p>You would pay for food at home anyway, so it is a personal expense: record it in Finances, but do not add it to your cost per mile. Lodging does count, because you only pay it when a load leaves you away from home. If you sleep in the van, your lodging is $0.</p>
+            <div class="al-callout-label">What about food and hotels?</div>
+            <p>You'd pay for food at home anyway, and hotels vary a lot from one driver to another: some always sleep in the van, others only use a hotel on weekends. That's why <strong>they're not part of the load cost</strong>. Log them in Finances and you'll see them in your monthly numbers.</p>
         </div>
 
-        <div class="al-stat">
-            <div class="al-stat-value">$0.534</div>
-            <div class="al-stat-label">real cost per mile in this example</div>
-        </div>
+        <p>With this, a <strong>500-mile load that takes you one day</strong> costs:</p>
+        <table class="al-table">
+            <tr><td>Miles<span class="al-sub">500 × $0.246</span></td><td class="al-num-cell">$123</td></tr>
+            <tr><td>Fixed costs<span class="al-sub">1 day × $64</span></td><td class="al-num-cell">$64</td></tr>
+            <tr class="al-total"><td>What the load costs you</td><td class="al-num-cell">$187</td></tr>
+        </table>
 
-        <div class="al-stack" aria-label="Cost per mile breakdown">
+        <div class="al-stack" aria-label="Breakdown of the load cost">
             <div class="al-stack-bar">
-                <span class="al-c1" style="width:36.4%"></span>
-                <span class="al-c2" style="width:9.5%"></span>
-                <span class="al-c3" style="width:44.7%"></span>
-                <span class="al-c4" style="width:9.4%"></span>
+                <span class="al-c1" style="width:52.1%"></span>
+                <span class="al-c2" style="width:13.6%"></span>
+                <span class="al-c3" style="width:34.3%"></span>
             </div>
             <div class="al-stack-legend">
-                <span><i class="al-c1"></i>Fuel 36%</span>
-                <span><i class="al-c2"></i>Maintenance, tires and repairs 10%</span>
-                <span><i class="al-c3"></i>Fixed costs 45%</span>
-                <span><i class="al-c4"></i>Lodging 9%</span>
+                <span><i class="al-c1"></i>Fuel 52%</span>
+                <span><i class="al-c2"></i>Maintenance, tires and repairs 14%</span>
+                <span><i class="al-c3"></i>Fixed costs 34%</span>
             </div>
         </div>
 
-        <p>Fuel, the one everybody watches, <strong>is just over a third</strong> of the real cost. If you price thinking of $0.20 a mile, you are actually spending $0.53.</p>
+        <p>Fuel, the thing everyone watches, <strong>is only half</strong> of what the load costs you. If you price thinking only about fuel, you come up short.</p>
     </section>
 
     <!-- 03 -->
     <section class="al-section">
-        <h2 class="al-h2"><span class="al-num">03</span>Miles change your cost</h2>
-        <p>Fixed costs are spread over the miles you run. With the same <strong>$1,910 a month</strong>:</p>
+        <h2 class="al-h2"><span class="al-num">03</span>Why fixed costs go by day</h2>
+        <p>Many people spread fixed costs over the month's miles. The problem is that the result depends on how many miles you'll drive, and <strong>you don't know that in the middle of the month</strong>. With the same $1,910:</p>
 
         <div class="al-bars">
-            <div class="al-bar-row"><span class="al-bar-label">6,000 mi/mo</span><div class="al-bar-track"><div class="al-bar-fill" style="width:100%"></div></div><span class="al-bar-value">$0.318</span></div>
-            <div class="al-bar-row"><span class="al-bar-label">8,000 mi/mo</span><div class="al-bar-track"><div class="al-bar-fill" style="width:75%"></div></div><span class="al-bar-value">$0.239</span></div>
-            <div class="al-bar-row"><span class="al-bar-label">10,000 mi/mo</span><div class="al-bar-track"><div class="al-bar-fill" style="width:60%"></div></div><span class="al-bar-value">$0.191</span></div>
+            <div class="al-bar-row"><span class="al-bar-label">6,000 mi/mo</span><div class="al-bar-track"><div class="al-bar-fill" style="width:100%"></div></div><span class="al-bar-value">$0.318 /mi</span></div>
+            <div class="al-bar-row"><span class="al-bar-label">8,000 mi/mo</span><div class="al-bar-track"><div class="al-bar-fill" style="width:75%"></div></div><span class="al-bar-value">$0.239 /mi</span></div>
+            <div class="al-bar-row"><span class="al-bar-label">10,000 mi/mo</span><div class="al-bar-track"><div class="al-bar-fill" style="width:60%"></div></div><span class="al-bar-value">$0.191 /mi</span></div>
         </div>
 
+        <p>By day, the number is always the same: <strong>$1,910 ÷ 30 = $64 per day</strong>, because insurance and the van payment keep running whether you drive or not. Each load pays for the days it takes: a one-day load pays $64, a three-day load pays $191.</p>
+
         <div class="al-callout is-warn">
-            <div class="al-callout-label">Watch out</div>
-            <p>Running more miles lowers your cost per mile <strong>only if they are miles that pay</strong>. Empty miles also burn fuel and wear the van.</p>
+            <div class="al-callout-label">Watch the days without a load</div>
+            <p>No load pays for the days you spend waiting. Your <strong>daily profit goal</strong> covers them, and you'll see it in lesson 3. That's why the goal also has to stretch to cover those days.</p>
         </div>
     </section>
 
     <!-- 04 -->
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">04</span>Depreciation</h2>
-        <p>It is the cost you don't see until you sell the van. If you buy it for <strong>$55,000</strong> and in 5 years it is worth <strong>$25,000</strong>, it lost $30,000 in 60 months: <strong>$500 a month</strong>. At 8,000 miles a month that is <strong>$0.063 per mile</strong>.</p>
+        <p>It's the cost you don't see until you sell the van. If you buy it for <strong>$55,000</strong> and in 5 years it's worth <strong>$25,000</strong>, it lost $30,000 in 60 months: <strong>$500 a month</strong>, about <strong>$17 a day</strong>.</p>
         <div class="al-callout">
             <div class="al-callout-label">Tip</div>
-            <p>If your van is paid off, the payment goes away but depreciation doesn't. Add it to the <strong>Other Costs</strong> field in Settings. If you are still paying for it, the monthly payment already covers a good part of that loss: don't count it twice.</p>
+            <p>If your van is paid off, the payment goes away, but depreciation doesn't. Add it in the <strong>Other Costs</strong> field in Settings. If you're still paying for it, the monthly payment already covers much of that loss: don't count it twice.</p>
         </div>
     </section>
 
     <!-- 05 -->
     <section class="al-section">
-        <h2 class="al-h2"><span class="al-num">05</span>Calculate your real cost</h2>
+        <h2 class="al-h2"><span class="al-num">05</span>Work out what a load costs you</h2>
         <p>Replace the numbers with yours. The result updates instantly.</p>
 
         <div class="al-calc" id="alCalc">
             <div class="al-calc-grid">
-                <div class="al-calc-group">Fixed monthly costs</div>
-                <div class="al-field"><label for="cPago">Car payment ($/mo)</label><input id="cPago" type="number" inputmode="decimal" value="900"></div>
+                <div class="al-calc-group">Monthly fixed costs</div>
+                <div class="al-field"><label for="cPago">Vehicle payment ($/mo)</label><input id="cPago" type="number" inputmode="decimal" value="900"></div>
                 <div class="al-field"><label for="cSeguro">Insurance ($/mo)</label><input id="cSeguro" type="number" inputmode="decimal" value="850"></div>
                 <div class="al-field"><label for="cPermisos">Permits and licenses ($/mo)</label><input id="cPermisos" type="number" inputmode="decimal" value="40"></div>
                 <div class="al-field"><label for="cOtros">Other costs: phone, depreciation… ($/mo)</label><input id="cOtros" type="number" inputmode="decimal" value="120"></div>
-                <div class="al-calc-group">Your operation</div>
-                <div class="al-field"><label for="cMillas">Miles per month</label><input id="cMillas" type="number" inputmode="decimal" value="8000"></div>
+                <div class="al-calc-group">Your van and the load</div>
                 <div class="al-field"><label for="cMpg">Your van's MPG</label><input id="cMpg" type="number" inputmode="decimal" value="19"></div>
                 <div class="al-field"><label for="cGalon">Price per gallon ($)</label><input id="cGalon" type="number" inputmode="decimal" step="0.01" value="3.70"></div>
                 <div class="al-field"><label for="cDesgaste">Maintenance, tires and repairs ($/mi)</label><input id="cDesgaste" type="number" inputmode="decimal" step="0.001" value="0.051"></div>
-                <div class="al-field"><label for="cComida">Lodging ($/mo)</label><input id="cComida" type="number" inputmode="decimal" value="400"></div>
+                <div class="al-field"><label for="cMillas">Load miles</label><input id="cMillas" type="number" inputmode="decimal" value="500"></div>
+                <div class="al-field"><label for="cDias">Days it takes</label><input id="cDias" type="number" inputmode="decimal" step="0.5" value="1"></div>
             </div>
             <div class="al-calc-out">
-                <div class="al-out">Fuel<b id="oGas">—</b></div>
-                <div class="al-out">Fixed costs<b id="oFijo">—</b></div>
-                <div class="al-out">Lodging<b id="oComida">—</b></div>
-                <div class="al-calc-total"><span>Your real cost per mile</span><b id="oTotal">—</b></div>
+                <div class="al-out">Cost per mile<b id="oMilla">—</b></div>
+                <div class="al-out">Fixed costs per day<b id="oDia">—</b></div>
+                <div class="al-calc-total"><span>What the load costs you</span><b id="oTotal">—</b></div>
             </div>
         </div>
 
         <div class="al-callout is-app">
             <div class="al-callout-label">Apply it in the app</div>
-            <p>Enter these same numbers in <strong>Settings</strong>. The calculator uses them on every load, with this week's real fuel price in the states along your route. Once you have a few months of expenses logged in Finances, it will use your real costs.</p>
+            <p>Enter these same numbers in <strong>Settings</strong>: fixed costs in the <strong>Costs</strong> tab and your MPG in <strong>Vehicle</strong>. For every load, the calculator uses the real fuel price in the states on your route and works out the days it takes on its own. Once you have a few months of expenses logged in Finances, it will use your real costs.</p>
             <p><a class="al-btn al-btn-primary" href="/app.html#settings">Open Settings →</a></p>
         </div>
 
         <figure class="al-shot">
             <div class="al-shot-frame">
                 <div class="al-shot-bar">Settings · Operating costs</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/config-costos-fijos-movil-en.png" width="740" height="1082"><img src="/academy/img/app/config-costos-fijos-en.png" alt="Operating Costs section in Settings with car payment 900, insurance 850, permits 40 and other costs 120; the summary shows a monthly fixed total of 1,910 dollars and a fixed cost per mile of 0.239." loading="lazy" width="1428" height="771"></picture>
+                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/config-costos-fijos-movil.png" width="740" height="1082"><img src="/academy/img/app/config-costos-fijos.png" alt="Operating costs section in Settings with vehicle payment 900, insurance 850, permits 40 and other costs 120; the summary shows a monthly fixed total of 1,910 dollars." loading="lazy" width="1428" height="771"></picture>
             </div>
-            <figcaption><b>Fixed monthly costs.</b> With the example data, the auto summary gives you the same result as the lesson: <b>$1,910 a month and $0.239 per mile</b>.</figcaption>
+            <figcaption><b>Monthly fixed costs.</b> With the example data, the summary gives you <b>$1,910 a month</b>. The calculator spreads them by day: <b>$64</b> for each day a load takes.</figcaption>
         </figure>
 
         <figure class="al-shot">
             <div class="al-shot-frame">
                 <div class="al-shot-bar">Settings · Variable costs per mile</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/config-costos-variables-movil-en.png" width="740" height="2194"><img src="/academy/img/app/config-costos-variables-en.png" alt="Variable Costs per Mile section: MPG 19, price per gallon 3.70, maintenance 0.014, tires 0.012 and repairs 0.025; calculated fuel cost 0.195 per mile." loading="lazy" width="1428" height="1257"></picture>
+                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/config-costos-variables-movil.png" width="740" height="2194"><img src="/academy/img/app/config-costos-variables.png" alt="Variable costs per mile section: MPG 19, price per gallon 3.70, maintenance 0.014, tires 0.012 and repairs 0.025; calculated fuel cost 0.195 per mile." loading="lazy" width="1428" height="1257"></picture>
             </div>
-            <figcaption><b>Fuel and wear.</b> Enter your van's real MPG. The price per gallon is only a fallback: on each load the app uses this week's price in the states along your route.</figcaption>
+            <figcaption><b>Fuel and wear.</b> Enter your van's real MPG. The price per gallon is only a fallback: for every load the app uses that week's price in the states on your route.</figcaption>
         </figure>
     </section>
 
     <!-- 06 -->
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">06</span>Warning signs</h2>
-        <p>Guideline values for a gas cargo van:</p>
+        <p>Rough guide for a gas cargo van:</p>
         <ul class="al-checklist">
             <li><strong>Fuel above $0.25 per mile:</strong> check your MPG (tire pressure, speed, idling at stops).</li>
             <li><strong>Maintenance, tires and repairs above $0.10 per mile:</strong> your van needs a check-up.</li>
-            <li><strong>Fixed costs above $0.35 per mile:</strong> you need more miles that pay or lower payments.</li>
-            <li><strong>Total cost close to your average RPM:</strong> you have no margin left; every weak load costs you money.</li>
+            <li><strong>Fixed costs above $80 a day</strong> (about $2,400 a month): you need loads that pay more or lower payments.</li>
+            <li><strong>What the load costs you, close to what you're paid:</strong> there's no profit left; every weak load costs you money.</li>
         </ul>
     </section>
 
     <section class="al-summary">
         <h2>In summary</h2>
         <ul>
-            <li>Fuel is only part of your cost; in the example, just over a third.</li>
-            <li>Fixed costs are spread over your miles: with fewer miles, each mile costs more.</li>
-            <li>Your key number is your real cost per mile. Keep it: you will use it in the break-even lesson.</li>
+            <li>Fuel is only part of what a load costs you; in the example, half.</li>
+            <li>Fixed costs go by day ($1,910 ÷ 30 = $64): each load pays for the days it takes.</li>
+            <li>Food and hotels are not part of the load cost: they go in Finances.</li>
         </ul>
     </section>
 
@@ -269,7 +265,7 @@
             <a href="lesson-1.html" class="al-btn al-btn-ghost">← Previous lesson</a>
             <a href="lesson-3.html" class="al-btn al-btn-primary">Next: break-even →</a>
         </nav>
-        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academy v1.0.0</p>
+        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academy v1.1.0</p>
     </footer>
 </article>
 
@@ -287,30 +283,30 @@
         { num: 5, title: 'Why a "paid load" is not a "profitable load"', time: '8 min' }
     ];
     const QUIZ_QUESTIONS = [
-        { question: 'In the lesson example, what share of the real cost per mile is fuel?',
-          options: ['Almost all of it, around 90%', 'About half', 'Just over a third (36%)', 'Less than 10%'], correctIndex: 2 },
-        { question: 'With $1,910 in fixed costs per month, what happens to your fixed cost per mile if you go from 6,000 to 10,000 miles a month?',
-          options: ['It goes up from $0.19 to $0.32', 'It stays the same', 'It goes down from $0.32 to $0.19', 'It depends on the fuel price'], correctIndex: 2 },
+        { question: 'In the example, a 500-mile load that takes one day costs $187. What share of it is fuel?',
+          options: ['Almost all of it, around 90%', 'About half', 'Less than 10%', 'None: fuel goes separately'], correctIndex: 1 },
+        { question: 'You have $1,910 in fixed costs per month. How much in fixed costs does a load that takes 2 days have to pay?',
+          options: ['$64', '$127', '$239', '$1,910'], correctIndex: 1 },
         { question: 'You buy the van for $55,000 and in 5 years it is worth $25,000. How much does depreciation cost you per month?',
           options: ['$300', '$500', '$917', 'Nothing, it is not a real expense'], correctIndex: 1 },
-        { question: 'Your van is paid off. What do you do with depreciation?',
-          options: ['Nothing, I no longer pay for the van', 'I add it to "Other Costs" in Settings', 'I add it to fuel', 'I count it twice to be safe'], correctIndex: 1 }
+        { question: 'Why are hotels not part of the load cost?',
+          options: ['Because they are free', 'Because they vary a lot from one driver to another; you log them in Finances', 'Because the broker pays for them', 'They are, per mile'], correctIndex: 1 }
     ];
 
+        // Lesson calculator: cost of a load with fixed costs per day
     (function () {
         const v = (id) => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
-        const fmt = (n) => '$' + n.toFixed(3);
+        const fmt3 = (n) => '$' + n.toFixed(3);
+        const fmt0 = (n) => '$' + Math.round(n).toLocaleString('en-US');
         function calc() {
-            const miles = v('cMillas');
-            const fixedMonth = v('cPago') + v('cSeguro') + v('cPermisos') + v('cOtros');
+            const fijoMes = v('cPago') + v('cSeguro') + v('cPermisos') + v('cOtros');
             const gas = v('cMpg') > 0 ? v('cGalon') / v('cMpg') : 0;
-            const fixed = miles > 0 ? fixedMonth / miles : 0;
-            const food = miles > 0 ? v('cComida') / miles : 0;
-            const total = gas + v('cDesgaste') + fixed + food;
-            document.getElementById('oGas').textContent = fmt(gas);
-            document.getElementById('oFijo').textContent = fmt(fixed);
-            document.getElementById('oComida').textContent = fmt(food);
-            document.getElementById('oTotal').textContent = miles > 0 ? fmt(total) + ' /mi' : '—';
+            const porMilla = gas + v('cDesgaste');
+            const porDia = fijoMes / 30;
+            const total = v('cMillas') * porMilla + porDia * v('cDias');
+            document.getElementById('oMilla').textContent = fmt3(porMilla) + ' /mi';
+            document.getElementById('oDia').textContent = fmt0(porDia) + ' /day';
+            document.getElementById('oTotal').textContent = fmt0(total);
         }
         document.querySelectorAll('#alCalc input').forEach(i => i.addEventListener('input', calc));
         calc();

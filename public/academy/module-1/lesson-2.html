@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Costos visibles y costos invisibles | Smart Load Academia</title>
-    <meta name="description" content="Qué costos ves cada día, cuáles se te escapan y cómo calcular tu costo real por milla.">
+    <meta name="description" content="Qué costos ves cada día, cuáles se te escapan y cómo calcular lo que te cuesta una carga, con los costos fijos por día.">
     <link rel="icon" type="image/png" href="/img/logo-app.png">
     <link href="/css/tailwind-built.css?v=1" rel="stylesheet">
     <link rel="stylesheet" href="/academy/css/academy.css">
@@ -24,7 +24,7 @@
     <meta property="og:locale" content="es_US">
     <meta property="og:url" content="https://smartloadsolution.com/academy/module-1/lesson-2.html">
     <meta property="og:title" content="Costos visibles y costos invisibles | Smart Load Academia">
-    <meta property="og:description" content="Qué costos ves cada día, cuáles se te escapan y cómo calcular tu costo real por milla.">
+    <meta property="og:description" content="Qué costos ves cada día, cuáles se te escapan y cómo calcular lo que te cuesta una carga, con los costos fijos por día.">
     <meta property="og:image" content="https://smartloadsolution.com/img/og-es.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="alternate" hreflang="es" href="https://smartloadsolution.com/academy/module-1/lesson-2.html">
@@ -66,18 +66,18 @@
         <div class="al-learn-title">Lo que vas a aprender</div>
         <ol>
             <li>Qué costos ves cada día y cuáles se te escapan.</li>
-            <li>Por qué tu costo por milla cambia según las millas que haces al mes.</li>
-            <li>Cómo calcular tu costo real por milla y ponerlo en la app.</li>
+            <li>Por qué la app reparte tus costos fijos por día y no por milla.</li>
+            <li>Cómo calcular lo que te cuesta una carga y ponerlo en la app.</li>
         </ol>
     </section>
 
     <!-- 01 -->
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">01</span>El problema</h2>
-        <p>Casi todos los conductores cuentan la gasolina y los peajes, porque son lo que pagan con la tarjeta cada día. Pero el pago de la van, el seguro, el desgaste y el hotel en la carretera también salen de cada carga, aunque no los veas en el momento.</p>
+        <p>Casi todos los conductores cuentan la gasolina y los peajes, porque son lo que pagan con la tarjeta cada día. Pero el pago de la van, el seguro y el desgaste también salen de cada carga, aunque no los veas en el momento.</p>
 
         <figure class="al-figure">
-            <svg viewBox="0 0 720 340" role="img" aria-label="Costos visibles: gasolina y peajes. Costos invisibles: pago del vehículo, seguro, permisos, mantenimiento, llantas y reparaciones, depreciación y hotel.">
+            <svg viewBox="0 0 720 340" role="img" aria-label="Costos visibles: gasolina y peajes. Costos invisibles: pago del vehículo, seguro, permisos, mantenimiento, llantas y reparaciones, y depreciación.">
                 <defs>
                     <linearGradient id="alWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity="0.16"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0.02"/></linearGradient>
                 </defs>
@@ -95,7 +95,6 @@
                     <text x="340" y="198">Mantenimiento</text>
                     <text x="250" y="236">Llantas y reparaciones</text>
                     <text x="300" y="274">Depreciación</text>
-                    <text x="320" y="306">Hotel</text>
                 </g>
             </svg>
             <figcaption>Lo que pagas cada día es solo la punta. El resto también sale de cada carga.</figcaption>
@@ -110,7 +109,7 @@
     <!-- 02 -->
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">02</span>Un ejemplo con números</h2>
-        <p>Una van de carga a gasolina que hace <strong>8,000 millas al mes</strong>. Son números de ejemplo: los tuyos serán distintos, y al final de la lección calculas los tuyos.</p>
+        <p>Una van de carga a gasolina. Son números de ejemplo: los tuyos serán distintos, y al final de la lección calculas los tuyos.</p>
 
         <table class="al-table">
             <caption>Costos que dependen de las millas</caption>
@@ -128,62 +127,60 @@
             <tr><td>Permisos y licencias</td><td class="al-num-cell">$40</td></tr>
             <tr><td>Teléfono, internet y apps</td><td class="al-num-cell">$120</td></tr>
             <tr><td><strong>Total al mes</strong></td><td class="al-num-cell">$1,910</td></tr>
-            <tr class="al-total"><td>Por milla<span class="al-sub">$1,910 ÷ 8,000 millas</span></td><td class="al-num-cell">$0.239 /mi</td></tr>
+            <tr class="al-total"><td>Por día<span class="al-sub">$1,910 ÷ 30 días</span></td><td class="al-num-cell">$64 /día</td></tr>
         </table>
 
-        <table class="al-table">
-            <caption>En la carretera</caption>
-            <tr class="al-total"><td>Hotel<span class="al-sub">$400 al mes ÷ 8,000 millas</span></td><td class="al-num-cell">$0.050 /mi</td></tr>
-        </table>
         <div class="al-callout">
-            <div class="al-callout-label">¿Y la comida?</div>
-            <p>La comida la pagarías igual en casa, así que es un gasto personal: regístrala en Finanzas, pero no la sumes a tu costo por milla. El hotel sí se suma, porque lo pagas solo porque la carga te dejó lejos de casa. Si duermes en la van, tu hotel es $0.</p>
+            <div class="al-callout-label">¿Y la comida y el hotel?</div>
+            <p>La comida la pagarías igual en casa, y el hotel cambia muchísimo de un conductor a otro: hay quien duerme siempre en la van y quien solo usa hotel los fines de semana. Por eso <strong>no entran en el costo de la carga</strong>. Regístralos en Finanzas y los verás en tus números del mes.</p>
         </div>
 
-        <div class="al-stat">
-            <div class="al-stat-value">$0.534</div>
-            <div class="al-stat-label">costo real por milla en este ejemplo</div>
-        </div>
+        <p>Con esto, una carga de <strong>500 millas que te ocupa un día</strong> cuesta:</p>
+        <table class="al-table">
+            <tr><td>Millas<span class="al-sub">500 × $0.246</span></td><td class="al-num-cell">$123</td></tr>
+            <tr><td>Costos fijos<span class="al-sub">1 día × $64</span></td><td class="al-num-cell">$64</td></tr>
+            <tr class="al-total"><td>Lo que te cuesta la carga</td><td class="al-num-cell">$187</td></tr>
+        </table>
 
-        <div class="al-stack" aria-label="Reparto del costo por milla">
+        <div class="al-stack" aria-label="Reparto del costo de la carga">
             <div class="al-stack-bar">
-                <span class="al-c1" style="width:36.4%"></span>
-                <span class="al-c2" style="width:9.5%"></span>
-                <span class="al-c3" style="width:44.7%"></span>
-                <span class="al-c4" style="width:9.4%"></span>
+                <span class="al-c1" style="width:52.1%"></span>
+                <span class="al-c2" style="width:13.6%"></span>
+                <span class="al-c3" style="width:34.3%"></span>
             </div>
             <div class="al-stack-legend">
-                <span><i class="al-c1"></i>Gasolina 36%</span>
-                <span><i class="al-c2"></i>Mantenimiento, llantas y reparaciones 10%</span>
-                <span><i class="al-c3"></i>Costos fijos 45%</span>
-                <span><i class="al-c4"></i>Hotel 9%</span>
+                <span><i class="al-c1"></i>Gasolina 52%</span>
+                <span><i class="al-c2"></i>Mantenimiento, llantas y reparaciones 14%</span>
+                <span><i class="al-c3"></i>Costos fijos 34%</span>
             </div>
         </div>
 
-        <p>La gasolina, que es lo que todos miran, <strong>es poco más de un tercio</strong> del costo real. Si cobras pensando en $0.20 por milla, en realidad estás gastando $0.53.</p>
+        <p>La gasolina, que es lo que todos miran, <strong>es solo la mitad</strong> de lo que te cuesta la carga. Si cobras pensando solo en ella, te quedas corto.</p>
     </section>
 
     <!-- 03 -->
     <section class="al-section">
-        <h2 class="al-h2"><span class="al-num">03</span>Las millas cambian tu costo</h2>
-        <p>Los costos fijos se reparten entre las millas que haces. Con los mismos <strong>$1,910 al mes</strong>:</p>
+        <h2 class="al-h2"><span class="al-num">03</span>Por qué los costos fijos van por día</h2>
+        <p>Mucha gente reparte los costos fijos entre las millas del mes. El problema es que el resultado depende de cuántas millas harás, y eso <strong>no lo sabes a mitad de mes</strong>. Con los mismos $1,910:</p>
 
         <div class="al-bars">
-            <div class="al-bar-row"><span class="al-bar-label">6,000 mi/mes</span><div class="al-bar-track"><div class="al-bar-fill" style="width:100%"></div></div><span class="al-bar-value">$0.318</span></div>
-            <div class="al-bar-row"><span class="al-bar-label">8,000 mi/mes</span><div class="al-bar-track"><div class="al-bar-fill" style="width:75%"></div></div><span class="al-bar-value">$0.239</span></div>
-            <div class="al-bar-row"><span class="al-bar-label">10,000 mi/mes</span><div class="al-bar-track"><div class="al-bar-fill" style="width:60%"></div></div><span class="al-bar-value">$0.191</span></div>
+            <div class="al-bar-row"><span class="al-bar-label">6,000 mi/mes</span><div class="al-bar-track"><div class="al-bar-fill" style="width:100%"></div></div><span class="al-bar-value">$0.318 /mi</span></div>
+            <div class="al-bar-row"><span class="al-bar-label">8,000 mi/mes</span><div class="al-bar-track"><div class="al-bar-fill" style="width:75%"></div></div><span class="al-bar-value">$0.239 /mi</span></div>
+            <div class="al-bar-row"><span class="al-bar-label">10,000 mi/mes</span><div class="al-bar-track"><div class="al-bar-fill" style="width:60%"></div></div><span class="al-bar-value">$0.191 /mi</span></div>
         </div>
 
+        <p>Por día, en cambio, el número es siempre el mismo: <strong>$1,910 ÷ 30 = $64 por día</strong>, porque el seguro y el pago de la van corren igual manejes o no. Cada carga paga los días que te ocupa: una de un día paga $64, una de tres días paga $191.</p>
+
         <div class="al-callout is-warn">
-            <div class="al-callout-label">Ojo</div>
-            <p>Hacer más millas baja tu costo por milla <strong>solo si son millas que pagan</strong>. Las millas vacías también gastan gasolina y desgaste.</p>
+            <div class="al-callout-label">Ojo con los días sin carga</div>
+            <p>Los días que pasas esperando no los paga ninguna carga. Los cubre tu <strong>meta de ganancia por día</strong>, que verás en la lección 3. Por eso la meta tiene que alcanzar también para esos días.</p>
         </div>
     </section>
 
     <!-- 04 -->
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">04</span>La depreciación</h2>
-        <p>Es el costo que no ves hasta que vendes la van. Si la compras en <strong>$55,000</strong> y en 5 años vale <strong>$25,000</strong>, perdió $30,000 en 60 meses: <strong>$500 al mes</strong>. A 8,000 millas al mes son <strong>$0.063 por milla</strong>.</p>
+        <p>Es el costo que no ves hasta que vendes la van. Si la compras en <strong>$55,000</strong> y en 5 años vale <strong>$25,000</strong>, perdió $30,000 en 60 meses: <strong>$500 al mes</strong>, unos <strong>$17 por día</strong>.</p>
         <div class="al-callout">
             <div class="al-callout-label">Consejo</div>
             <p>Si tu van ya está pagada, el pago desaparece, pero la depreciación no. Súmala en el campo <strong>Otros Costos</strong> de Configuración. Si todavía la estás pagando, el pago mensual ya cubre buena parte de esa pérdida: no la cuentes dos veces.</p>
@@ -192,7 +189,7 @@
 
     <!-- 05 -->
     <section class="al-section">
-        <h2 class="al-h2"><span class="al-num">05</span>Calcula tu costo real</h2>
+        <h2 class="al-h2"><span class="al-num">05</span>Calcula lo que te cuesta una carga</h2>
         <p>Cambia los números por los tuyos. El resultado se actualiza al momento.</p>
 
         <div class="al-calc" id="alCalc">
@@ -202,33 +199,32 @@
                 <div class="al-field"><label for="cSeguro">Seguro ($/mes)</label><input id="cSeguro" type="number" inputmode="decimal" value="850"></div>
                 <div class="al-field"><label for="cPermisos">Permisos y licencias ($/mes)</label><input id="cPermisos" type="number" inputmode="decimal" value="40"></div>
                 <div class="al-field"><label for="cOtros">Otros costos: teléfono, depreciación… ($/mes)</label><input id="cOtros" type="number" inputmode="decimal" value="120"></div>
-                <div class="al-calc-group">Tu operación</div>
-                <div class="al-field"><label for="cMillas">Millas al mes</label><input id="cMillas" type="number" inputmode="decimal" value="8000"></div>
+                <div class="al-calc-group">Tu van y la carga</div>
                 <div class="al-field"><label for="cMpg">MPG de tu van</label><input id="cMpg" type="number" inputmode="decimal" value="19"></div>
                 <div class="al-field"><label for="cGalon">Precio del galón ($)</label><input id="cGalon" type="number" inputmode="decimal" step="0.01" value="3.70"></div>
                 <div class="al-field"><label for="cDesgaste">Mantenimiento, llantas y reparaciones ($/mi)</label><input id="cDesgaste" type="number" inputmode="decimal" step="0.001" value="0.051"></div>
-                <div class="al-field"><label for="cComida">Hotel ($/mes)</label><input id="cComida" type="number" inputmode="decimal" value="400"></div>
+                <div class="al-field"><label for="cMillas">Millas de la carga</label><input id="cMillas" type="number" inputmode="decimal" value="500"></div>
+                <div class="al-field"><label for="cDias">Días que te ocupa</label><input id="cDias" type="number" inputmode="decimal" step="0.5" value="1"></div>
             </div>
             <div class="al-calc-out">
-                <div class="al-out">Gasolina<b id="oGas">—</b></div>
-                <div class="al-out">Costos fijos<b id="oFijo">—</b></div>
-                <div class="al-out">Hotel<b id="oComida">—</b></div>
-                <div class="al-calc-total"><span>Tu costo real por milla</span><b id="oTotal">—</b></div>
+                <div class="al-out">Costo por milla<b id="oMilla">—</b></div>
+                <div class="al-out">Costos fijos por día<b id="oDia">—</b></div>
+                <div class="al-calc-total"><span>Lo que te cuesta la carga</span><b id="oTotal">—</b></div>
             </div>
         </div>
 
         <div class="al-callout is-app">
             <div class="al-callout-label">Aplícalo en la app</div>
-            <p>Pon estos mismos números en <strong>Configuración</strong>. La calculadora los usa en cada carga, con el precio real de la gasolina en los estados de tu ruta. Cuando tengas unos meses de gastos registrados en Finanzas, usará tus costos reales.</p>
+            <p>Pon estos mismos números en <strong>Configuración</strong>: los costos fijos en la pestaña <strong>Costos</strong> y el MPG en <strong>Vehículo</strong>. En cada carga, la calculadora usa el precio real de la gasolina en los estados de tu ruta y calcula sola los días que te ocupa. Cuando tengas unos meses de gastos registrados en Finanzas, usará tus costos reales.</p>
             <p><a class="al-btn al-btn-primary" href="/app.html#settings">Abrir Configuración →</a></p>
         </div>
 
         <figure class="al-shot">
             <div class="al-shot-frame">
                 <div class="al-shot-bar">Configuración · Costos operativos</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/config-costos-fijos-movil.png" width="740" height="1082"><img src="/academy/img/app/config-costos-fijos.png" alt="Sección Costos operativos de Configuración con pago de auto 900, seguro 850, permisos 40 y otros costos 120; el resumen muestra total fijo mensual de 1,910 dólares y costo fijo por milla de 0.239." loading="lazy" width="1428" height="771"></picture>
+                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/config-costos-fijos-movil.png" width="740" height="1082"><img src="/academy/img/app/config-costos-fijos.png" alt="Sección Costos operativos de Configuración con pago de auto 900, seguro 850, permisos 40 y otros costos 120; el resumen muestra un total fijo mensual de 1,910 dólares." loading="lazy" width="1428" height="771"></picture>
             </div>
-            <figcaption><b>Costos fijos del mes.</b> Con los datos del ejemplo, el resumen automático te da el mismo resultado de la lección: <b>$1,910 al mes y $0.239 por milla</b>.</figcaption>
+            <figcaption><b>Costos fijos del mes.</b> Con los datos del ejemplo, el resumen te da <b>$1,910 al mes</b>. La calculadora los reparte por día: <b>$64</b> por cada día que te ocupa una carga.</figcaption>
         </figure>
 
         <figure class="al-shot">
@@ -247,17 +243,17 @@
         <ul class="al-checklist">
             <li><strong>Gasolina por encima de $0.25 por milla:</strong> revisa tu MPG (presión de llantas, velocidad, motor encendido en paradas).</li>
             <li><strong>Mantenimiento, llantas y reparaciones por encima de $0.10 por milla:</strong> tu van necesita una revisión.</li>
-            <li><strong>Costos fijos por encima de $0.35 por milla:</strong> necesitas más millas que paguen o bajar tus pagos.</li>
-            <li><strong>Costo total cerca de tu RPM promedio:</strong> no te queda margen; cada carga floja te cuesta dinero.</li>
+            <li><strong>Costos fijos por encima de $80 por día</strong> (unos $2,400 al mes): necesitas cargas que paguen más o bajar tus pagos.</li>
+            <li><strong>Lo que te cuesta la carga, cerca de lo que te pagan:</strong> no te queda ganancia; cada carga floja te cuesta dinero.</li>
         </ul>
     </section>
 
     <section class="al-summary">
         <h2>En resumen</h2>
         <ul>
-            <li>La gasolina es solo una parte de tu costo; en el ejemplo, poco más de un tercio.</li>
-            <li>Los costos fijos se reparten entre tus millas: con menos millas, cada milla sale más cara.</li>
-            <li>Tu número clave es el costo real por milla. Guárdalo: lo usarás en la lección de break-even.</li>
+            <li>La gasolina es solo una parte de lo que te cuesta una carga; en el ejemplo, la mitad.</li>
+            <li>Los costos fijos van por día ($1,910 ÷ 30 = $64): cada carga paga los días que te ocupa.</li>
+            <li>La comida y el hotel no entran en el costo de la carga: van a Finanzas.</li>
         </ul>
     </section>
 
@@ -269,7 +265,7 @@
             <a href="lesson-1.html" class="al-btn al-btn-ghost">← Lección anterior</a>
             <a href="lesson-3.html" class="al-btn al-btn-primary">Siguiente: break-even →</a>
         </nav>
-        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academia v1.0.0</p>
+        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academia v1.1.0</p>
     </footer>
 </article>
 
@@ -287,31 +283,30 @@
         { num: 5, title: 'Por qué "carga pagada" no significa "carga rentable"', time: '8 min' }
     ];
     const QUIZ_QUESTIONS = [
-        { question: 'En el ejemplo de la lección, ¿qué parte del costo real por milla es la gasolina?',
-          options: ['Casi todo, alrededor del 90%', 'Alrededor de la mitad', 'Poco más de un tercio (36%)', 'Menos del 10%'], correctIndex: 2 },
-        { question: 'Con $1,910 de costos fijos al mes, ¿qué pasa con el costo fijo por milla si pasas de 6,000 a 10,000 millas al mes?',
-          options: ['Sube de $0.19 a $0.32', 'Se queda igual', 'Baja de $0.32 a $0.19', 'Depende del precio de la gasolina'], correctIndex: 2 },
+        { question: 'En el ejemplo, una carga de 500 millas que te ocupa un día cuesta $187. ¿Qué parte es la gasolina?',
+          options: ['Casi todo, alrededor del 90%', 'Alrededor de la mitad', 'Menos del 10%', 'Nada: la gasolina va aparte'], correctIndex: 1 },
+        { question: 'Tienes $1,910 de costos fijos al mes. ¿Cuánto le toca pagar de costos fijos a una carga que te ocupa 2 días?',
+          options: ['$64', '$127', '$239', '$1,910'], correctIndex: 1 },
         { question: 'Compras la van en $55,000 y en 5 años vale $25,000. ¿Cuánto te cuesta la depreciación al mes?',
           options: ['$300', '$500', '$917', 'Nada, no es un gasto real'], correctIndex: 1 },
-        { question: 'Tu van ya está pagada. ¿Qué haces con la depreciación?',
-          options: ['Nada, ya no pago la van', 'La sumo en "Otros Costos" de Configuración', 'La sumo a la gasolina', 'La cuento dos veces para ir seguro'], correctIndex: 1 }
+        { question: '¿Por qué el hotel no entra en el costo de la carga?',
+          options: ['Porque es gratis', 'Porque cambia mucho de un conductor a otro; se registra en Finanzas', 'Porque lo paga el broker', 'Sí entra, por milla'], correctIndex: 1 }
     ];
 
-    // Calculadora de la lección
+    // Calculadora de la lección: costo de una carga con los fijos por día
     (function () {
         const v = (id) => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
-        const fmt = (n) => '$' + n.toFixed(3);
+        const fmt3 = (n) => '$' + n.toFixed(3);
+        const fmt0 = (n) => '$' + Math.round(n).toLocaleString('en-US');
         function calc() {
-            const millas = v('cMillas');
             const fijoMes = v('cPago') + v('cSeguro') + v('cPermisos') + v('cOtros');
             const gas = v('cMpg') > 0 ? v('cGalon') / v('cMpg') : 0;
-            const fijo = millas > 0 ? fijoMes / millas : 0;
-            const comida = millas > 0 ? v('cComida') / millas : 0;
-            const total = gas + v('cDesgaste') + fijo + comida;
-            document.getElementById('oGas').textContent = fmt(gas);
-            document.getElementById('oFijo').textContent = fmt(fijo);
-            document.getElementById('oComida').textContent = fmt(comida);
-            document.getElementById('oTotal').textContent = millas > 0 ? fmt(total) + ' /mi' : '—';
+            const porMilla = gas + v('cDesgaste');
+            const porDia = fijoMes / 30;
+            const total = v('cMillas') * porMilla + porDia * v('cDias');
+            document.getElementById('oMilla').textContent = fmt3(porMilla) + ' /mi';
+            document.getElementById('oDia').textContent = fmt0(porDia) + ' /día';
+            document.getElementById('oTotal').textContent = fmt0(total);
         }
         document.querySelectorAll('#alCalc input').forEach(i => i.addEventListener('input', calc));
         calc();

@@ -88,10 +88,11 @@
         <h2 class="al-h2"><span class="al-num">02</span>Caso: la carga que "pagaba bien"</h2>
         <p><strong>Dallas → Chicago</strong> por <strong>$1,200</strong>: 927 millas cargadas, 50 en vacío hasta el pickup y 100 para reposicionarte. Mirada rápida: $1,200 ÷ 927 = <strong>$1.29 por milla</strong>. Parece buena.</p>
         <table class="al-table">
-            <caption>Ganancia real (costo de $0.534 por milla)</caption>
+            <caption>Ganancia real (con los costos de la lección 2)</caption>
             <tr><td>Pago</td><td class="al-num-cell">$1,200</td></tr>
-            <tr><td>Costos: 1,077 millas × $0.534</td><td class="al-num-cell">−$575</td></tr>
-            <tr class="al-total"><td>Ganancia real</td><td class="al-num-cell">$625</td></tr>
+            <tr><td>Millas: 1,077 × $0.246</td><td class="al-num-cell">−$265</td></tr>
+            <tr><td>Costos fijos: 23 h ≈ 2.3 días × $64</td><td class="al-num-cell">−$146</td></tr>
+            <tr class="al-total"><td>Ganancia real</td><td class="al-num-cell">$789</td></tr>
         </table>
         <table class="al-table">
             <caption>Tiempo que te ocupa</caption>
@@ -104,37 +105,37 @@
             <tr class="al-total"><td>Total</td><td class="al-num-cell">23 h</td></tr>
         </table>
         <div class="al-stat">
-            <div class="al-stat-value">$27.17</div>
-            <div class="al-stat-label">por hora ($625 ÷ 23 horas)</div>
+            <div class="al-stat-value">$34.29</div>
+            <div class="al-stat-label">por hora ($789 ÷ 23 horas)</div>
         </div>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">03</span>La otra opción</h2>
-        <p><strong>Dallas → Houston</strong> por <strong>$400</strong>: 239 millas cargadas y 30 en vacío. Costos: 269 × $0.534 = $144. Ganancia real: <strong>$256</strong> en 6.5 horas (0.5 vacío, 1 carga, 4 manejo, 1 descarga).</p>
+        <p><strong>Dallas → Houston</strong> por <strong>$400</strong>: 239 millas cargadas y 30 en vacío. Costos: 269 × $0.246 = $66 de millas, más unos $41 de costos fijos (6.5 horas ≈ 0.65 días). Ganancia real: <strong>$292</strong> en 6.5 horas (0.5 vacío, 1 carga, 4 manejo, 1 descarga).</p>
         <div class="al-compare">
             <table class="al-table">
                 <caption>A · Dallas → Chicago</caption>
-                <tr><td>Ganancia real</td><td class="al-num-cell">$625</td></tr>
+                <tr><td>Ganancia real</td><td class="al-num-cell">$789</td></tr>
                 <tr><td>Tiempo</td><td class="al-num-cell">23 h</td></tr>
-                <tr class="al-total"><td>Por hora</td><td class="al-num-cell">$27.17</td></tr>
+                <tr class="al-total"><td>Por hora</td><td class="al-num-cell">$34.29</td></tr>
             </table>
             <table class="al-table">
                 <caption>B · Dallas → Houston, dos veces</caption>
-                <tr><td>Ganancia real</td><td class="al-num-cell">$512</td></tr>
+                <tr><td>Ganancia real</td><td class="al-num-cell">$585</td></tr>
                 <tr><td>Tiempo</td><td class="al-num-cell">13 h</td></tr>
-                <tr class="al-total"><td>Por hora</td><td class="al-num-cell">$39.38</td></tr>
+                <tr class="al-total"><td>Por hora</td><td class="al-num-cell">$45.00</td></tr>
             </table>
         </div>
-        <p>Haciendo B dos veces ganas un poco menos ($512 frente a $625) <strong>en 10 horas menos</strong>, que puedes usar para descansar o para otra carga.</p>
+        <p>Haciendo B dos veces ganas menos ($585 frente a $789), pero <strong>en 10 horas menos</strong>, que puedes usar para descansar o para otra carga. Por hora, B paga bastante más.</p>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">04</span>Ganancia por día y tu mínimo</h2>
-        <p>Para una van, la app cuenta <strong>10 horas de manejo por día</strong>. Con eso calcula tu ganancia aproximada por día y te avisa con <strong>"Ganancia diaria baja"</strong> cuando una carga deja menos de <strong>$100 por día</strong>.</p>
+        <p>La app calcula las horas de cada carga (manejo, paradas y unas 2 horas de carga y descarga) y cuenta <strong>10 horas por día</strong>. Con eso te dice cuánto te deja la carga <strong>por hora</strong> y por día, y te avisa con <strong>"Ganancia diaria baja"</strong> cuando una carga deja menos de <strong>$100 por día</strong>.</p>
         <div class="al-callout">
-            <div class="al-callout-label">Fija tu propio mínimo</div>
-            <p>Piensa en lo que necesitas ganar al mes. Si quieres $4,000 limpios trabajando 22 días, necesitas unos <strong>$182 por día</strong>. Compara cada carga con ese número.</p>
+            <div class="al-callout-label">Fija tu meta por día</div>
+            <p>Piensa en lo que necesitas ganar al mes. Si quieres unos $4,500 limpios trabajando unos 18 días, necesitas <strong>$250 por día</strong>. Ese número es tu <strong>meta por día</strong>: ponlo en Configuración → Metas y la app lo usa en cada carga.</p>
         </div>
     </section>
 
@@ -144,7 +145,8 @@
             <div class="al-calc-grid">
                 <div class="al-field"><label for="gPago">Pago total ($)</label><input id="gPago" type="number" inputmode="decimal" step="any" value="1200"></div>
                 <div class="al-field"><label for="gMillas">Millas totales (con vacío y reposicionamiento)</label><input id="gMillas" type="number" inputmode="decimal" step="any" value="1077"></div>
-                <div class="al-field"><label for="gCost">Tu costo real por milla ($)</label><input id="gCost" type="number" inputmode="decimal" step="0.001" value="0.534"></div>
+                <div class="al-field"><label for="gCost">Tu costo por milla: gasolina y desgaste ($)</label><input id="gCost" type="number" inputmode="decimal" step="0.001" value="0.246"></div>
+                <div class="al-field"><label for="gFijos">Costos fijos del mes ($)</label><input id="gFijos" type="number" inputmode="decimal" step="any" value="1910"></div>
                 <div class="al-field"><label for="gHoras">Horas totales (manejo, carga, esperas…)</label><input id="gHoras" type="number" inputmode="decimal" step="0.5" value="23"></div>
             </div>
             <div class="al-calc-out">
@@ -174,7 +176,7 @@
                 <div class="al-shot-bar">Calculadora · Resultado</div>
                 <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-ganancia-dia-movil.png" width="652" height="876"><img src="/academy/img/app/panel-ganancia-dia.png" alt="Panel de resultado con la ganancia neta, la ganancia por milla, el margen y la ganancia aproximada por día." loading="lazy" width="1320" height="621"></picture>
             </div>
-            <figcaption><b>Debajo de la ganancia neta</b> la app muestra la ganancia por milla, el margen y la ganancia aproximada por día. Si una carga deja menos de $100 por día, lo verás en "Tenlo en cuenta".</figcaption>
+            <figcaption><b>Debajo de la ganancia neta</b> la app muestra la ganancia por milla, cuánto te deja la carga por hora y la ganancia aproximada por día. Si una carga deja menos de $100 por día, lo verás en "Tenlo en cuenta".</figcaption>
         </figure>
     </section>
 
@@ -183,7 +185,7 @@
         <ul>
             <li>La ganancia bruta engaña; la real descuenta todos tus costos.</li>
             <li>La ganancia por hora o por día te dice si la carga vale tu tiempo.</li>
-            <li>Fija tu mínimo por día y compáralo con cada carga.</li>
+            <li>Fija tu meta por día en Configuración y compárala con cada carga.</li>
         </ul>
     </section>
 
@@ -195,7 +197,7 @@
             <a href="lesson-3.html" class="al-btn al-btn-ghost">← Lección anterior</a>
             <a href="lesson-5.html" class="al-btn al-btn-primary">Siguiente: carga pagada no es carga rentable →</a>
         </nav>
-        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academia v1.0.0</p>
+        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academia v1.1.0</p>
     </footer>
 </article>
 
@@ -224,12 +226,12 @@
     "correctIndex": 2
   },
   {
-    "question": "Dallas → Chicago deja $625 de ganancia real en 23 horas. ¿Cuánto es por hora?",
+    "question": "Dallas → Chicago deja $789 de ganancia real en 23 horas. ¿Cuánto es por hora?",
     "options": [
-      "$62.50",
-      "$27.17",
-      "$15.50",
-      "$39.38"
+      "$78.90",
+      "$34.29",
+      "$23.00",
+      "$45.00"
     ],
     "correctIndex": 1
   },
@@ -244,21 +246,23 @@
     "correctIndex": 0
   },
   {
-    "question": "Quieres $4,000 limpios al mes trabajando 22 días. ¿Qué mínimo por día necesitas?",
+    "question": "Quieres unos $4,500 limpios al mes trabajando unos 18 días. ¿Qué meta por día necesitas?",
     "options": [
       "Unos $100",
       "Unos $182",
       "Unos $250",
       "Unos $400"
     ],
-    "correctIndex": 1
+    "correctIndex": 2
   }
 ];
 
     (function () {
         const v = (id) => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
         function calc() {
-            const real = v('gPago') - v('gMillas') * v('gCost'), h = v('gHoras');
+            // Costos fijos por dia (mensual / 30) por los dias que ocupa la carga (horas / 10)
+            const h = v('gHoras');
+            const real = v('gPago') - v('gMillas') * v('gCost') - v('gFijos') / 30 * (h / 10);
             document.getElementById('oReal').textContent = (real < 0 ? '−$' : '$') + Math.abs(real).toFixed(0);
             document.getElementById('oHora').textContent = h > 0 ? '$' + (real / h).toFixed(2) : '—';
             document.getElementById('oDia').textContent = h > 0 ? '$' + (real / h * 10).toFixed(0) : '—';
