@@ -357,6 +357,15 @@ function saveUserConfiguration() {
             _dpgEl && Number(_dpgEl.value) > 0) {
             config.dailyProfitGoal = Math.round(Number(_dpgEl.value));
         }
+        // Dispatcher y factoring (prueba): solo se guardan con la prueba activa
+        if (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled() && document.getElementById('dispatchMode')) {
+            const _v = id => Math.max(0, Number(document.getElementById(id)?.value) || 0);
+            config.dispatchMode = ['none', 'pct', 'weekly'].includes(document.getElementById('dispatchMode').value) ? document.getElementById('dispatchMode').value : 'none';
+            config.dispatchPct = Math.min(50, _v('dispatchPct'));
+            config.dispatchBase = document.getElementById('dispatchBase')?.value === 'rate' ? 'rate' : 'all';
+            config.dispatchWeekly = Math.min(5000, _v('dispatchWeekly'));
+            config.factoringPct = Math.min(20, _v('factoringPct'));
+        }
 
         debugLog(" Configuration to save:", config);
 
@@ -432,7 +441,11 @@ function saveUserConfiguration() {
                 lodgingMonthly: config.lodgingMonthly,
                 vehicleType: config.vehicleType,
                 fuelPriceUpdatedAt: config.fuelPriceUpdatedAt,
-                ...(config.dailyProfitGoal ? { dailyProfitGoal: config.dailyProfitGoal } : {})
+                ...(config.dailyProfitGoal ? { dailyProfitGoal: config.dailyProfitGoal } : {}),
+                ...(config.dispatchMode ? {
+                    dispatchMode: config.dispatchMode, dispatchPct: config.dispatchPct, dispatchBase: config.dispatchBase,
+                    dispatchWeekly: config.dispatchWeekly, factoringPct: config.factoringPct
+                } : {})
             };
             document.dispatchEvent(new Event('configSaved'));
         }
@@ -583,8 +596,17 @@ function applyConfigurationToForm(config) {
             ['targetRPM', config.targetRPM],
             ['monthlyMilesGoal', config.monthlyMilesGoal],
             ['targetProfit', config.targetProfit],
-            ['dailyProfitGoal', config.dailyProfitGoal]
+            ['dailyProfitGoal', config.dailyProfitGoal],
+            ['dispatchMode', config.dispatchMode],
+            ['dispatchPct', config.dispatchPct],
+            ['dispatchBase', config.dispatchBase],
+            ['dispatchWeekly', config.dispatchWeekly],
+            ['factoringPct', config.factoringPct]
         ];
+        const _dispWrap = document.getElementById('dispatchWrap');
+        if (_dispWrap) {
+            _dispWrap.style.display = (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled()) ? '' : 'none';
+        }
 
         // Campo de meta por dia: visible solo con la prueba de fijos por dia
         const _dpgWrap = document.getElementById('dailyProfitGoalWrap');

@@ -42,7 +42,7 @@
       if (String(l.date || '').slice(0, 7) !== first.slice(0, 7)) return;
       const pago = Number(l.totalCharge) || 0;
       const millas = Number(l.totalMiles) || 0;
-      aporte += pago - (Number(l.fuelCost) || 0) - (Number(l.tolls) || 0) - millas * varCpm;
+      aporte += pago - (Number(l.fuelCost) || 0) - (Number(l.tolls) || 0) - millas * varCpm - (Number(l.commissionTotal) || 0);
       cargas++;
     });
     const cubiertos = Math.max(0, Math.min(aporte, fixedMonthly));
