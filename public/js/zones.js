@@ -424,7 +424,19 @@ function renderZonesSummary() {
 
 window.zonesSetTab = function (key) {
     window._zonesTab = key;
-    document.querySelectorAll('#zones [data-zgroup]').forEach(el => { el.style.display = el.dataset.zgroup === key ? '' : 'none'; });
+    // Las pestañas ocultas se mueven fuera de la pantalla en vez de display:none:
+    // con display:none el navegador recarga el mapa SVG (<object>) al volver y lo
+    // dibuja descolocado.
+    if (!document.getElementById('zonesTabStyle')) {
+        const st = document.createElement('style');
+        st.id = 'zonesTabStyle';
+        st.textContent = '#zones .zg-off{position:absolute!important;left:-10000px!important;top:0!important;width:1200px!important;visibility:hidden!important;pointer-events:none!important}';
+        document.head.appendChild(st);
+    }
+    document.querySelectorAll('#zones [data-zgroup]').forEach(el => {
+        el.style.display = '';
+        el.classList.toggle('zg-off', el.dataset.zgroup !== key);
+    });
     document.querySelectorAll('#zonesTestTop [data-ztab]').forEach(b => {
         const on = b.dataset.ztab === key;
         b.style.background = on ? '#22D3EE' : 'transparent';
