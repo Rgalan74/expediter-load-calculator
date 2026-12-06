@@ -355,7 +355,7 @@ function zonesStateCardHTML(st) {
       ${row(es ? 'Espera típica' : 'Typical wait', d.wait >= 0 ? `${_zDias(d.wait)} <span style="opacity:.5;font-weight:400">(${d.waitN})</span>` : '—')}
       ${trap ? `<div style="margin-top:8px;font-size:13px;color:#fbbf24">⚠️ ${es ? 'Salir paga menos que llegar: cobra más al venir o planea la salida.' : 'Leaving pays less than arriving: charge more coming in or plan your exit.'}</div>` : ''}
       ${notes.length ? `<div style="margin-top:10px;font-size:13px"><div style="font-weight:700;margin-bottom:4px">📝 ${es ? 'Tus notas' : 'Your notes'}</div>${notes.map(n => `<div style="opacity:.85;margin-bottom:4px">• ${_zEsc(n.note || n.text || '')}</div>`).join('')}</div>` : ''}
-      <button type="button" onclick="zonesAskWaitOrMove('${st}')" style="margin-top:12px;width:100%;min-height:42px;border-radius:10px;border:1px solid rgba(34,211,238,.6);background:rgba(34,211,238,.1);color:#22D3EE;font-weight:700;cursor:pointer">🧭 ${es ? '¿Espero o me muevo desde aquí?' : 'Wait or move from here?'}</button>`;
+      <button type="button" onclick="zonesAskWaitOrMove('${st}')" class="sls-btn sls-btn-soft" style="margin-top:12px;width:100%">🧭 ${es ? '¿Espero o me muevo desde aquí?' : 'Wait or move from here?'}</button>`;
 }
 
 // Abre Lex con "¿Espero o me muevo?" y el estado ya puesto

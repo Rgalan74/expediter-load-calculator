@@ -185,11 +185,13 @@
 
     const foot = el('div', null, 'display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #1f2937;');
     if (list.length) {
-      const clr = el('button', es ? 'Vaciar' : 'Clear', 'background:none;border:1px solid #374151;color:#9ca3af;border-radius:8px;padding:8px 14px;cursor:pointer;');
+      const clr = el('button', es ? 'Vaciar' : 'Clear');
+      clr.className = 'sls-btn sls-btn-outline sls-btn-sm';
       clr.onclick = () => { save([]); openModal(); };
       foot.appendChild(clr);
     }
-    const ok = el('button', es ? 'Cerrar' : 'Close', 'background:#22D3EE;color:#06222A;border:none;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;');
+    const ok = el('button', es ? 'Cerrar' : 'Close');
+    ok.className = 'sls-btn sls-btn-primary sls-btn-sm';
     ok.onclick = closeModal;
     foot.appendChild(ok);
     box.appendChild(foot);

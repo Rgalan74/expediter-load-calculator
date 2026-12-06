@@ -177,8 +177,8 @@
       <div data-show="miles"${it.kind === 'miles' ? '' : ' hidden'}><label>${E ? 'Fecha del último servicio' : 'Last service date'}</label><input data-f="lastDate" type="date" value="${esc(it.lastDate || '')}"></div>
       <div data-show="date"${it.kind === 'date' ? '' : ' hidden'}><label>${E ? 'Fecha de vencimiento' : 'Expiration date'}</label><input data-f="due" type="date" value="${esc(it.due || '')}"></div>
       <div class="g-btns" style="justify-content:flex-start">
-        <button type="button" class="g-b g-done" data-act="save">${E ? 'Guardar' : 'Save'}</button>
-        <button type="button" class="g-b" data-act="cancel">${E ? 'Cancelar' : 'Cancel'}</button>
+        <button type="button" class="g-b g-done sls-btn sls-btn-primary sls-btn-sm" data-act="save">${E ? 'Guardar' : 'Save'}</button>
+        <button type="button" class="g-b sls-btn sls-btn-outline sls-btn-sm" data-act="cancel">${E ? 'Cancelar' : 'Cancel'}</button>
       </div></div>`;
   }
 
@@ -201,15 +201,15 @@
         return `<div class="g-row" data-id="${esc(it.id)}">
           <div class="g-ic">${esc(it.icon || '🔧')}</div>
           <div class="g-main"><div class="g-name">${esc(it.name)}</div><div class="g-st">${dot}${esc(statusText(it, st))}</div>${bar}
-            ${offer && offer.id === it.id ? `<div class="g-offer">✔ ${E ? 'Listo, se reinició.' : 'Done, it was reset.'} <button type="button" class="g-b g-done" data-act="expense">${E ? 'Registrar el gasto en Finanzas' : 'Log the expense in Finances'}</button><button type="button" class="g-b" data-act="nooffer">${E ? 'No' : 'No'}</button></div>` : ''}
+            ${offer && offer.id === it.id ? `<div class="g-offer">✔ ${E ? 'Listo, se reinició.' : 'Done, it was reset.'} <button type="button" class="g-b g-done sls-btn sls-btn-soft sls-btn-sm" data-act="expense">${E ? 'Registrar el gasto en Finanzas' : 'Log the expense in Finances'}</button><button type="button" class="g-b sls-btn sls-btn-outline sls-btn-sm" data-act="nooffer">${E ? 'No' : 'No'}</button></div>` : ''}
             ${editing === it.id ? formHTML(it) : ''}</div>
           <div class="g-btns">
-            ${st.level === 'off' ? '' : `<button type="button" class="g-b g-done" data-act="done">✔ ${E ? 'Hecho' : 'Done'}</button>`}
-            <button type="button" class="g-b" data-act="edit" aria-label="${E ? 'Editar' : 'Edit'}">✏️</button>
-            <button type="button" class="g-b" data-act="del" aria-label="${E ? 'Quitar' : 'Remove'}">🗑</button>
+            ${st.level === 'off' ? '' : `<button type="button" class="g-b g-done sls-btn sls-btn-soft sls-btn-sm" data-act="done">✔ ${E ? 'Hecho' : 'Done'}</button>`}
+            <button type="button" class="g-b sls-btn sls-btn-outline sls-btn-sm" data-act="edit" aria-label="${E ? 'Editar' : 'Edit'}">✏️</button>
+            <button type="button" class="g-b sls-btn sls-btn-danger sls-btn-sm" data-act="del" aria-label="${E ? 'Quitar' : 'Remove'}">🗑</button>
           </div></div>`;
       }).join('')}
-      ${editing === 'new' ? formHTML(null) : `<button type="button" class="g-b" data-act="add" style="margin-top:10px">＋ ${E ? 'Agregar recordatorio' : 'Add reminder'}</button>`}
+      ${editing === 'new' ? formHTML(null) : `<button type="button" class="g-b sls-btn sls-btn-outline sls-btn-sm" data-act="add" style="margin-top:10px">＋ ${E ? 'Agregar recordatorio' : 'Add reminder'}</button>`}
       <p class="g-note">${E ? 'Las millas se cuentan con las cargas que registras (incluye millas vacías de la carga). Los viajes sin carga registrada no cuentan, así que es aproximado.'
         : 'Miles are counted from the loads you log (including the load\'s deadhead). Trips without a logged load do not count, so it is approximate.'}</p>`;
     wire(card);
