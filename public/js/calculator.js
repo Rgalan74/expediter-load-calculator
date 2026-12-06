@@ -697,7 +697,34 @@ async function loadUserExitStats() {
       e.loads++; e.miles += m; e.revenue += r;
     });
     Object.values(byState).forEach(e => { e.avgRPM = e.revenue / e.miles; e.avgMiles = e.miles / e.loads; });
-    window._userExitStats = { byState, avgRPM: miles > 0 ? revenue / miles : 0, loads: snap.size };
+
+    // Dias de ESPERA por estado (prueba, 2026-12-05): entre entregar en un estado y
+    // la siguiente carga que sale de ese mismo estado. Dias entre fechas de carga
+    // menos los dias del viaje; huecos de mas de 10 dias (casa, taller) no cuentan.
+    const waitByState = {};
+    {
+      const ordered = [];
+      snap.forEach(doc => { const d = doc.data(); if (d.date) ordered.push(d); });
+      ordered.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const stOf = (code, place) => code || (typeof window.getStateCode === 'function' ? window.getStateCode(place || '') : '');
+      for (let i = 0; i + 1 < ordered.length; i++) {
+        const a = ordered[i], b = ordered[i + 1];
+        const dest = stOf(a.destinationState, a.destination);
+        const next = stOf(b.originState, b.origin);
+        if (!dest || dest !== next) continue;
+        const between = (Date.parse(b.date) - Date.parse(a.date)) / 86400000;
+        const viaje = typeof estimateTripDays === 'function' ? estimateTripDays(Number(a.totalMiles) || 0) : 1;
+        const espera = Math.max(0, between - viaje);
+        if (!Number.isFinite(espera) || espera > 10) continue;
+        const w = waitByState[dest] || (waitByState[dest] = { n: 0, days: 0 });
+        w.n++; w.days += espera;
+      }
+      Object.values(waitByState).forEach(w => { w.avgDays = w.days / w.n; });
+      // Ultima carga: si el usuario no dice donde esta, se asume su destino
+      const last = ordered[ordered.length - 1];
+      window._userLastLoad = last ? { date: last.date, destination: last.destination || '', destinationState: stOf(last.destinationState, last.destination) } : null;
+    }
+    window._userExitStats = { byState, waitByState, avgRPM: miles > 0 ? revenue / miles : 0, loads: snap.size };
     window._userRouteTolls = { byCity: tollsByCity, byStates: tollsByStates };
     window._userDestExtras = { byCity: extrasByCity, byState: extrasByState };
   } catch (e) {

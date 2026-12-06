@@ -199,6 +199,8 @@
   try { sessionStorage.removeItem('sls_compare_offers'); } catch (e) { /* nada */ }
   // Limpiar de la calculadora empieza de cero: tambien vacia la comparacion
   window.compareOffersClear = () => { closeModal(); save([]); };
+  window.compareOffersList = () => load();
+  window.compareOffersSnapshot = snapshot;
   window.compareOffersAdd = addCurrentAndOpen;
   window.compareOffersOpen = openModal;
   document.addEventListener('DOMContentLoaded', updateButton);
