@@ -135,6 +135,14 @@ function zoneThresholds() {
     const eng = window.CPMEngine?.current?.();
     const cpm = Number(eng?.cpm) || Number(window._userCPM) || 0;
     const prof = window.currentUser?.profileData || {};
+    // Prueba de fijos por dia (decision de Ricardo, 2026-12-05): el mapa sale de
+    // las CARGAS, no de un % de Configuracion. Verde = sobre tu RPM promedio real
+    // (ultimos 12 meses), amarillo = entre tu costo y tu promedio, rojo = bajo tu costo.
+    if (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled()) {
+        const avg = Number(window._userExitStats?.avgRPM) || 0;
+        if (cpm > 0 && avg > cpm) return { green: Math.round(avg * 100) / 100, yellow: Math.round(cpm * 100) / 100 };
+        if (cpm > 0) return { green: Math.round(cpm * 1.15 * 100) / 100, yellow: Math.round(cpm * 100) / 100 };
+    }
     const tp = Math.min(0.9, Math.max(0, (Number(prof.targetProfit) || 20) / 100));
     const target = Math.max(cpm > 0 ? cpm / (1 - tp) : 0, Number(prof.targetRPM) || 0);
     if (cpm > 0 && target > cpm) return { green: Math.round(target * 100) / 100, yellow: Math.round(cpm * 100) / 100 };
