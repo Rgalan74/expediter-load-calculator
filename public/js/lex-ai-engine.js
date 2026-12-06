@@ -951,9 +951,63 @@ RESPONSE FORMAT:
     // ============================================================
     const originalHandler = window.handleLexChatMessage;
 
+    // "¿ESPERO O ME MUEVO?" (prueba): Lex pregunta lo que solo sabe el conductor y,
+    // con su respuesta, razona con el contexto de lex-decide.js
+    window.lexWaitOrMoveStart = function () {
+        const isEs = (window.i18n?.currentLang || 'en') === 'es';
+        const reply = typeof window.appendLexMessageFromRouter === 'function' ? window.appendLexMessageFromRouter : null;
+        const offers = typeof window.compareOffersList === 'function' ? window.compareOffersList() : [];
+        const active = window._lastDecisionData?.compare && window._lastDecisionData.totalCharge > 0;
+        const last = window._userLastLoad;
+        window._lexWaitOrMovePending = Date.now();
+        const ofertas = offers.length
+            ? (isEs ? `Tomaré las **${offers.length} ofertas** que tienes en Comparar.` : `I'll use the **${offers.length} offers** you have in Compare.`)
+            : active
+                ? (isEs ? 'Tomaré la oferta que tienes en la calculadora.' : "I'll use the offer in your calculator.")
+                : (isEs ? 'No veo ofertas: si tienes alguna, calcúlala y pulsa **Comparar** (hasta 3) antes de contestarme.' : "I don't see offers: if you have some, calculate them and press **Compare** (up to 3) before answering.");
+        const donde = last?.destinationState
+            ? (isEs ? ` (si no me dices, asumo **${last.destinationState}**, donde entregaste tu última carga)` : ` (if you don't say, I'll assume **${last.destinationState}**, where you delivered your last load)`)
+            : '';
+        if (reply) reply(isEs
+            ? `🧭 **¿Esperar o moverte?** Dime en una línea:\n• **Dónde estás**${donde}\n• **Cuánto llevas esperando**\n• Algo más que deba saber (cansancio, clima, cita…)\n\nEjemplo: *Miami FL, 1 día, viene el fin de semana*\n\n${ofertas}`
+            : `🧭 **Wait or move?** Tell me in one line:\n• **Where you are**${donde}\n• **How long you've been waiting**\n• Anything else I should know (tired, weather, appointment…)\n\nExample: *Miami FL, 1 day, weekend coming*\n\n${ofertas}`);
+    };
+
+    // Respuesta del conductor -> estado, dias de espera y contexto para Lex
+    async function waitOrMovePrompt(text) {
+        const T = String(text || '');
+        let st = '';
+        const m = T.match(/\b([A-Z]{2})\b/);
+        if (m) st = m[1];
+        if (!st && typeof window.getStateCode === 'function') st = window.getStateCode(T) || '';
+        let dias = 0;
+        const d = T.match(/(\d+(?:[.,]\d+)?)\s*(?:d[ií]as?|days?)\b/i);
+        const h = T.match(/(\d+(?:[.,]\d+)?)\s*(?:h|hrs?|horas?|hours?)\b/i);
+        if (d) dias = parseFloat(d[1].replace(',', '.'));
+        else if (h) dias = Math.round(parseFloat(h[1].replace(',', '.')) / 24 * 10) / 10;
+        let offers = typeof window.compareOffersList === 'function' ? window.compareOffersList() : [];
+        if (!offers.length && typeof window.compareOffersSnapshot === 'function') {
+            const s = window.compareOffersSnapshot();
+            if (s) offers = [s];
+        }
+        return window.buildWaitOrMoveContext({ currentState: st, waitingDays: dias, offers, extra: T });
+    }
+
     window.handleLexChatMessage = async function (messageText) {
         let text = (messageText || '').trim();
         if (!text) return;
+
+        // Respuesta a "¿Espero o me muevo?": se sustituye por el contexto completo
+        let _skipLoadParse = false;
+        const _wm = window._lexWaitOrMovePending;
+        if (_wm && Date.now() - _wm < 15 * 60 * 1000 && typeof window.buildWaitOrMoveContext === 'function') {
+            window._lexWaitOrMovePending = 0;
+            try {
+                text = await waitOrMovePrompt(text);
+                messageText = text;
+                _skipLoadParse = true;
+            } catch (e) { debugLog('[LEX] esperar o moverse:', e); }
+        }
 
         // "sí" a "¿Analizo esta carga?" (tras pegar una oferta) -> pedir el análisis
         // de la carga que quedó en la calculadora
@@ -969,7 +1023,7 @@ RESPONSE FORMAT:
         }
 
         // Detectar texto pegado de load board — llenar calculadora sin gastar tokens
-        const loadBoardData = parseLoadBoardText(text);
+        const loadBoardData = _skipLoadParse ? null : parseLoadBoardText(text);
         if (loadBoardData && (loadBoardData.miles > 0 || loadBoardData.rate > 0)) {
             const replyFnLB = typeof window.appendLexMessageFromRouter === 'function'
                 ? window.appendLexMessageFromRouter : null;

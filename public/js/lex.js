@@ -1143,7 +1143,12 @@ window.openLexChatModal = function () {
     };
 
     const intentKey = window._lastLexIntent || 'DEFAULT';
-    const chips = chipSets[intentKey] || chipSets.DEFAULT;
+    let chips = chipSets[intentKey] || chipSets.DEFAULT;
+    // Prueba de fijos por dia: "¿Espero o me muevo?" siempre a mano
+    if (typeof window.fixedPerDayEnabled === 'function' && window.fixedPerDayEnabled() &&
+        typeof window.lexWaitOrMoveStart === 'function') {
+      chips = [[isEs ? '🧭 ¿Espero o me muevo?' : '🧭 Wait or move?', '__WAIT_OR_MOVE__'], ...chips];
+    }
 
     // ── HTML del mensaje ─────────────────────────────────────────────────
     const wrapper = document.createElement('div');
@@ -1222,6 +1227,7 @@ window.openLexChatModal = function () {
       chip.onmouseleave = () => { chip.style.borderColor = '#374151'; chip.style.color = '#9ca3af'; };
       chip.addEventListener('click', async () => {
         chipsRow.style.display = 'none';
+        if (query === '__WAIT_OR_MOVE__') { window.lexWaitOrMoveStart(); return; }
         appendUserMessage(query);
         scrollToBottom();
         if (typeof window.handleLexChatMessage === 'function') {
