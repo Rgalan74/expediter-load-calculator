@@ -237,8 +237,8 @@ function renderCpmBreakdown() {
   if (_uc.fixedFromConfig && fixedPerDayEnabled()) {
     // Prueba de fijos por dia: no se reparten por milla
     addRow(isEs
-      ? `Fijos de Configuración por día (prueba): ${money(_uc.fixedMonthly)}/mes ÷ 30 días`
-      : `Fixed costs from Settings per day (test): ${money(_uc.fixedMonthly)}/mo ÷ 30 days`,
+      ? `Fijos de Configuración por día: ${money(_uc.fixedMonthly)}/mes ÷ 30 días`
+      : `Fixed costs from Settings per day: ${money(_uc.fixedMonthly)}/mo ÷ 30 days`,
       `${money(_uc.fixedMonthly / 30)}/${isEs ? 'día' : 'day'}`, true);
     addNote(isEs
       ? 'Cada carga paga los fijos de los días que ocupa. Los días sin carga no se cargan a ninguna carga: los cubre tu meta de ganancia por día.'
@@ -536,6 +536,16 @@ window.commissionFraction = commissionFraction;
 
 // Parte FIJA (de Configuracion) que trae el costo por milla actual, o null si
 // no se puede separar (perfil de ejemplo o sin fijos en Configuracion).
+// Metodo por dia EN USO de verdad: activado + fijos mensuales en Configuracion
+// + un costo por milla del que se puedan separar los fijos. Si falta algo, la
+// calculadora sigue con el margen % (y el campo de margen se ve en Configuracion).
+function perDayActive() {
+  if (!fixedPerDayEnabled()) return false;
+  if (!(configFixedMonthly() > 0)) return false;
+  try { return fixedPerMileIncluded(getUsersCosts()) !== null; } catch (e) { return false; }
+}
+window.perDayActive = perDayActive;
+
 function fixedPerMileIncluded(costs) {
   const src = getActiveCpmInfo().source;
   if (src === 'real') return costs.fixedFromConfig ? (Number(costs.fixedPerMile) || 0) : null;
@@ -1907,8 +1917,8 @@ function showDecisionPanel(calculationData = {}) {
     if (_exp.fixedMode === 'day') {
       const _d = Math.round(_exp.fixedDays * 10) / 10;
       _cpmNoteEl.textContent += _isEs
-        ? ` · Fijos por día (prueba): $${_exp.fixedPerDay.toFixed(0)}/día × ${_d} días = $${_exp.fixedDayCost.toFixed(0)}`
-        : ` · Fixed per day (test): $${_exp.fixedPerDay.toFixed(0)}/day × ${_d} days = $${_exp.fixedDayCost.toFixed(0)}`;
+        ? ` · Fijos por día: $${_exp.fixedPerDay.toFixed(0)}/día × ${_d} días = $${_exp.fixedDayCost.toFixed(0)}`
+        : ` · Fixed per day: $${_exp.fixedPerDay.toFixed(0)}/day × ${_d} days = $${_exp.fixedDayCost.toFixed(0)}`;
     }
     const _fuelAge = fuelPriceAgeDays();
     if (_exp.fuelRoute) {
@@ -2208,6 +2218,23 @@ function showDecisionPanel(calculationData = {}) {
       let html = '';
 
       const _t = (k, p) => window.i18n?.t(k, p) || k;
+
+      // Sin fijos mensuales en Configuracion: el veredicto sigue con el margen %.
+      // Se invita a llenarlos para usar la meta por dia.
+      if (fixedPerDayEnabled() && !perDayActive()) {
+        const _esF = (window.i18n?.currentLang || 'en') === 'es';
+        html += `<div class="decision-info-block">
+          <div class="decision-info-label">🎯 ${_esF ? 'Usa tu meta por día' : 'Use your daily goal'}</div>
+          <div class="decision-info-text">${configFixedMonthly() > 0
+            ? (_esF
+              ? 'Este veredicto usa tu <strong>margen %</strong>. Completa y guarda tu <strong>Configuración</strong> (combustible y costos) y la calculadora usará tu <strong>meta de ganancia por día</strong> y te dirá cuánto te deja por hora.'
+              : 'This verdict uses your <strong>margin %</strong>. Complete and save your <strong>Settings</strong> (fuel and costs) and the calculator will use your <strong>daily profit goal</strong> and show what you make per hour.')
+            : (_esF
+              ? 'Este veredicto usa tu <strong>margen %</strong>. Pon tus <strong>costos fijos del mes</strong> (van, seguro, licencias) en Configuración y la calculadora usará tu <strong>meta de ganancia por día</strong> y te dirá cuánto te deja por hora.'
+              : 'This verdict uses your <strong>margin %</strong>. Enter your <strong>monthly fixed costs</strong> (van, insurance, licenses) in Settings and the calculator will use your <strong>daily profit goal</strong> and show what you make per hour.')}</div>
+          <button type="button" class="btn-secondary" style="margin-top:8px;min-height:36px;padding:0 14px;" onclick="document.querySelector('.tab-link[data-tab=settings]')?.click()">${_esF ? 'Ir a Configuración' : 'Go to Settings'}</button>
+        </div>`;
+      }
 
       // Peajes de la ruta (aprobado 2026-11-24): aviso de Google + lo que el
       // usuario pago antes en esta ruta. Gratis: no hace consultas nuevas.

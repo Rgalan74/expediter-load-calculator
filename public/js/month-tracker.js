@@ -81,7 +81,7 @@
       return;
     }
     const mes = t.mes.charAt(0).toUpperCase() + t.mes.slice(1);
-    add('div', isEs ? `📅 ${mes} · día ${t.dia} de ${t.daysInMonth} · ${t.cargas} cargas (prueba)` : `📅 ${mes} · day ${t.dia} of ${t.daysInMonth} · ${t.cargas} loads (test)`,
+    add('div', isEs ? `📅 ${mes} · día ${t.dia} de ${t.daysInMonth} · ${t.cargas} cargas` : `📅 ${mes} · day ${t.dia} of ${t.daysInMonth} · ${t.cargas} loads`,
       'font-weight:700;margin-bottom:6px;');
     const pct = Math.min(100, Math.round(t.cubiertos / t.fixedMonthly * 100));
     const bar = add('div', '', 'height:10px;border-radius:6px;background:rgba(148,163,184,.25);overflow:hidden;margin:6px 0;');

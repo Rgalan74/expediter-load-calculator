@@ -185,7 +185,7 @@
     const items = getItems();
     const sts = await Promise.all(items.map(i => statusOf(i).catch(() => ({ level: 'off' }))));
     card.innerHTML = `
-      <h3 class="text-lg font-semibold mb-1">🚐 ${E ? 'Mi garaje' : 'My garage'} <span style="font-size:12px;opacity:.6;font-weight:400">(${E ? 'prueba' : 'test'})</span></h3>
+      <h3 class="text-lg font-semibold mb-1">🚐 ${E ? 'Mi garaje' : 'My garage'}</h3>
       <p class="text-sm" style="opacity:.75;margin-bottom:6px">${E ? 'Recordatorios de tu vehículo. Los avisos salen en la 🔔.' : 'Reminders for your vehicle. Alerts show in the 🔔.'}</p>
       ${items.map((it, k) => {
         const st = sts[k];
