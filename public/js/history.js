@@ -796,13 +796,14 @@ function updateEditCalculations() {
   // Misma formula que la Calculadora (calculateTotalExpenses) cuando esta cargada.
   const _route = typeof window.loadRouteStates === 'function'
     ? { states: window.loadRouteStates(document.getElementById('editOrigin')?.value || '', document.getElementById('editDestination')?.value || '') } : null;
-  const _exp = typeof window.calculateTotalExpenses === 'function' ? window.calculateTotalExpenses(totalMiles, tolls, _route) : null;
+  const _exp = typeof window.calculateTotalExpenses === 'function'
+    ? window.calculateTotalExpenses(totalMiles, tolls, _route, { total: totalCharge, rate: totalCharge - otherCosts }) : null;
   const cpm = Number(window.TU_COSTO_REAL?.TOTAL || costs.totalCPM || 0.65);
   const fuelCPM = Number(window.TU_COSTO_REAL?.combustible || costs.combustible || costs.fuelCost || 0.195);
   const fuelCost = _exp ? _exp.fuelCost : totalMiles * fuelCPM;
   const operatingCost = _exp ? _exp.maintenanceCost + _exp.foodCost + _exp.fixedCosts : totalMiles * (cpm - fuelCPM);
   // Tolls son gasto de la carga; "otros" es ingreso (ya esta en totalCharge)
-  const totalExpenses = fuelCost + operatingCost + tolls;
+  const totalExpenses = fuelCost + operatingCost + tolls + (_exp?.commissionTotal || 0);
   const netProfit = totalCharge - totalExpenses;
   const profitMargin = totalCharge > 0 ? (netProfit / totalCharge) * 100 : 0;
 
@@ -891,7 +892,10 @@ async function saveEditedLoad() {
     const costs = window.currentUser?.costs || {};
     const _route = typeof window.loadRouteStates === 'function' ? { states: window.loadRouteStates(origin, destination) } : null;
     if (window.SLSFuelPrices) await window.SLSFuelPrices.load();
-    const _exp = typeof window.calculateTotalExpenses === 'function' ? window.calculateTotalExpenses(totalMiles, tolls, _route) : null;
+    const _exp = typeof window.calculateTotalExpenses === 'function'
+      ? window.calculateTotalExpenses(totalMiles, tolls, _route, { total: totalCharge, rate: totalCharge - incomeExtra }) : null;
+    // Comision (prueba) se recalcula siempre: depende del cobro, que pudo cambiar
+    const commissionTotal = _exp?.commissionTotal || 0;
     const cpm = Number(window.TU_COSTO_REAL?.TOTAL || costs.totalCPM || 0.65);
     const fuelCPM = Number(window.TU_COSTO_REAL?.combustible || costs.combustible || costs.fuelCost || 0.195);
     // Si no cambian millas, peajes ni ruta, se conservan los costos guardados de la carga
@@ -901,10 +905,10 @@ async function saveEditedLoad() {
       (prev.origin || '') === origin && (prev.destination || '') === destination &&
       Number.isFinite(Number(prev.totalExpenses)) && Number(prev.totalExpenses) > 0;
     const fuelCost = keepCosts ? Number(prev.fuelCost || 0) : (_exp ? _exp.fuelCost : totalMiles * fuelCPM);
-    const operatingCost = keepCosts ? Number(prev.totalExpenses) - Number(prev.fuelCost || 0) - tolls
+    const operatingCost = keepCosts ? Number(prev.totalExpenses) - Number(prev.fuelCost || 0) - tolls - (Number(prev.commissionTotal) || 0)
       : (_exp ? _exp.maintenanceCost + _exp.foodCost + _exp.fixedCosts : totalMiles * (cpm - fuelCPM));
     // Tolls son gasto de la carga; "otros" es ingreso (ya esta en totalCharge)
-    const totalExpenses = keepCosts ? Number(prev.totalExpenses) : fuelCost + operatingCost + tolls;
+    const totalExpenses = fuelCost + operatingCost + tolls + commissionTotal;
     const netProfit = totalCharge - totalExpenses;
     const profitMargin = totalCharge > 0 ? (netProfit / totalCharge) * 100 : 0;
 
@@ -924,6 +928,8 @@ async function saveEditedLoad() {
       // Solo se escriben si el usuario uso la seccion de extras
       ...((extraReason || extraPay || extraHours || currentEditingLoad.extraPay || currentEditingLoad.extraHours)
         ? { extraReason, extraPay, extraHours } : {}),
+      ...((commissionTotal > 0 || Number(currentEditingLoad.commissionTotal) > 0)
+        ? { dispatchCost: _exp?.dispatchCost || 0, factoringCost: _exp?.factoringCost || 0, commissionTotal } : {}),
       repositionMiles,
       operatingCost,
       fuelCost,

@@ -95,8 +95,10 @@ window.getConfigCosts = getConfigCosts;
 // permisos y otros fijos como telefono/internet).
 function configFixedMonthly() {
   const p = window.currentUser?.profileData || {};
-  return ['vehiclePayment', 'insurance', 'licenses', 'otherFixed']
+  const base = ['vehiclePayment', 'insurance', 'licenses', 'otherFixed']
     .reduce((sum, k) => sum + (Number(p[k]) > 0 ? Number(p[k]) : 0), 0);
+  // Prueba: la cuota SEMANAL del dispatcher es un gasto fijo (x 52 / 12 al mes)
+  return base + (commissionSettings().weekly * 52 / 12);
 }
 window.configFixedMonthly = configFixedMonthly;
 
@@ -493,6 +495,45 @@ function dailyProfitGoal() {
 }
 window.dailyProfitGoal = dailyProfitGoal;
 
+// DISPATCHER Y FACTORING (prueba, 2026-12-05). En 0 por defecto.
+//   dispatchMode: 'none' | 'pct' (porcentaje por carga) | 'weekly' (cuota semanal fija)
+//   dispatchBase: 'all' (todo el pago, incluidos extras) | 'rate' (solo la tarifa)
+//   factoringPct: % sobre todo el pago de la carga
+function commissionSettings() {
+  const none = { dispatchPct: 0, base: 'all', factoringPct: 0, weekly: 0 };
+  let on = false;
+  try { on = localStorage.getItem('sls_fijos_dia') === '1'; } catch (e) { on = false; }
+  if (!on) return none;
+  const p = window.currentUser?.profileData || {};
+  const clamp = (v, max) => Math.min(max, Math.max(0, Number(v) || 0));
+  const mode = p.dispatchMode || 'none';
+  return {
+    dispatchPct: mode === 'pct' ? clamp(p.dispatchPct, 50) : 0,
+    base: p.dispatchBase === 'rate' ? 'rate' : 'all',
+    factoringPct: clamp(p.factoringPct, 20),
+    weekly: mode === 'weekly' ? clamp(p.dispatchWeekly, 5000) : 0
+  };
+}
+window.commissionSettings = commissionSettings;
+
+// Comision de UNA carga: total = pago total (incluye extras), rate = solo la tarifa
+function loadCommission(total, rate) {
+  const c = commissionSettings();
+  const t = Math.max(0, Number(total) || 0);
+  const r = Math.max(0, Number(rate) || 0) || t;
+  const dispatch = (c.base === 'rate' ? r : t) * c.dispatchPct / 100;
+  const factoring = t * c.factoringPct / 100;
+  return { dispatch, factoring, total: dispatch + factoring, dispatchPct: c.dispatchPct, factoringPct: c.factoringPct };
+}
+window.loadCommission = loadCommission;
+
+// Fraccion del pago que se llevan dispatcher % + factoring (para el objetivo)
+function commissionFraction() {
+  const c = commissionSettings();
+  return Math.min(0.6, (c.dispatchPct + c.factoringPct) / 100);
+}
+window.commissionFraction = commissionFraction;
+
 // Parte FIJA (de Configuracion) que trae el costo por milla actual, o null si
 // no se puede separar (perfil de ejemplo o sin fijos en Configuracion).
 function fixedPerMileIncluded(costs) {
@@ -508,7 +549,7 @@ function fixedPerMileIncluded(costs) {
 //   combustible (precio de la ruta o de Configuracion) + otros costos por milla
 //   + comida/hospedaje por dia de viaje (promedio real) + peajes de la carga.
 //   Con fijos por dia activo: los fijos de Configuracion van por dia, no por milla.
-function calculateTotalExpenses(totalMiles, tolls = 0, route = null) {
+function calculateTotalExpenses(totalMiles, tolls = 0, route = null, income = null) {
   const miles = Math.max(0, Number(totalMiles) || 0);
   const costs = getUsersCosts();
   const fuelRoute = routeFuel(route);
@@ -551,7 +592,15 @@ function calculateTotalExpenses(totalMiles, tolls = 0, route = null) {
     costPerMile: miles > 0 ? (fuelCost + maintenanceCost + foodCost + fixedCosts) / miles : 0,
     // Mismo total que guarda saveLoad(): combustible + operativos (incl. comida) + tolls.
     // "Otros" NO es gasto: es un cargo extra cobrado al cliente (ingreso).
-    total: fuelCost + maintenanceCost + foodCost + fixedCosts + tolls
+    // Con ingreso (prueba): + comision del dispatcher y factoring de esta carga.
+    ...(() => {
+      const com = income ? loadCommission(income.total, income.rate) : { dispatch: 0, factoring: 0, total: 0, dispatchPct: 0, factoringPct: 0 };
+      return {
+        dispatchCost: com.dispatch, factoringCost: com.factoring, commissionTotal: com.total,
+        dispatchPct: com.dispatchPct, factoringPct: com.factoringPct,
+        total: fuelCost + maintenanceCost + foodCost + fixedCosts + tolls + com.total
+      };
+    })()
   };
 }
 
@@ -1259,7 +1308,7 @@ async function calculate() {
     if (window.SLSFuelPrices) await window.SLSFuelPrices.load();
     const _route = loadRoute(origin, destination, stops.map(s => s.destination));
     window._lastLoadRoute = _route;
-    const expenseBreakdown = calculateTotalExpenses(combinedMiles, tolls, _route);
+    const expenseBreakdown = calculateTotalExpenses(combinedMiles, tolls, _route, { total: totalCharge, rate: baseIncome });
     const { fuelCost, maintenanceCost, foodCost, fixedCosts } = expenseBreakdown;
     const totalExpenses = expenseBreakdown.total;
 
@@ -1586,9 +1635,12 @@ function showDecisionPanel(calculationData = {}) {
   // una sin peajes no carga nada.
   const _tollsCarga = Math.max(0, Number(calculationData.tolls) || 0);
   const _tollsPerMile = totalMiles > 0 ? _tollsCarga / totalMiles : 0;
-  const _cpmCarga = _cpm + _tollsPerMile;
-  const _acceptCarga = _acceptThreshold + _tollsPerMile;
-  const _midCarga = _midThreshold + _tollsPerMile;
+  // Dispatcher % y factoring (prueba): salen del pago, asi que el objetivo y el
+  // equilibrio se dividen entre (1 - comision): $600 limpios con 13% = $690.
+  const _comK = 1 - commissionFraction();
+  const _cpmCarga = (_cpm + _tollsPerMile) / _comK;
+  const _acceptCarga = (_acceptThreshold + _tollsPerMile) / _comK;
+  const _midCarga = (_midThreshold + _tollsPerMile) / _comK;
   // Con la prueba de fijos por dia, los mismos dias de la meta (no redondeados)
   const _diasGanancia = _metaDiaActiva ? Math.max(1, _diasSueldo) : _diasInvertidos;
   const _gananciaDia = Math.max(0, netProfit) / _diasGanancia;
@@ -1777,7 +1829,8 @@ function showDecisionPanel(calculationData = {}) {
   // ========== ACTUALIZAR COSTOS ==========
   const tolls = Number(document.getElementById('tolls')?.value || 0);
   const others = Number(document.getElementById('otherCosts')?.value || 0);
-  const _exp = calculateTotalExpenses(totalMiles, tolls, window._lastLoadRoute);
+  const _exp = calculateTotalExpenses(totalMiles, tolls, window._lastLoadRoute,
+    { total: Number(calculationData.totalCharge) || 0, rate: Number(calculationData.baseIncome) || Number(calculationData.totalCharge) || 0 });
   window._lastLoadExp = _exp;
   const fuelCost = _exp.fuelCost;
 
@@ -1804,7 +1857,7 @@ function showDecisionPanel(calculationData = {}) {
     _foodRow.style.display = _exp.foodCost > 0 ? '' : 'none';
   }
 
-  const totalExp = fuelCost + tolls + fixedCostsValue; // misma formula que calculate() y saveLoad()
+  const totalExp = fuelCost + tolls + fixedCostsValue + (_exp.commissionTotal || 0); // misma formula que calculate() y saveLoad()
 
   // Indicar de donde sale el costo por milla (real / configuracion / promedio)
   const _cpmNoteEl = document.getElementById('cpmSourceNote');
@@ -1818,6 +1871,12 @@ function showDecisionPanel(calculationData = {}) {
     const _text = window.i18n?.t('calculator.cpm_source_' + _info.source) || _fallbackText;
     const _isEs = (window.i18n?.currentLang || 'en') === 'es';
     _cpmNoteEl.textContent = `${_text} · $${(_exp.costPerMile || _info.cpm).toFixed(3)}/mi ${_isEs ? 'en esta carga' : 'on this load'}`;
+    if (_exp.commissionTotal > 0) {
+      const _parts = [];
+      if (_exp.dispatchCost > 0) _parts.push(`${_isEs ? 'Dispatcher' : 'Dispatcher'} ${_exp.dispatchPct}%: -$${_exp.dispatchCost.toFixed(0)}`);
+      if (_exp.factoringCost > 0) _parts.push(`Factoring ${_exp.factoringPct}%: -$${_exp.factoringCost.toFixed(0)}`);
+      _cpmNoteEl.textContent += ' · ' + _parts.join(' · ');
+    }
     if (_exp.fixedMode === 'day') {
       const _d = Math.round(_exp.fixedDays * 10) / 10;
       _cpmNoteEl.textContent += _isEs
@@ -2678,7 +2737,8 @@ async function saveLoad(existingLoadId = null) {
 
     // Misma formula que la pantalla (calculateTotalExpenses). "Otros" es ingreso.
     if (window.SLSFuelPrices) await window.SLSFuelPrices.load();
-    const _exp = calculateTotalExpenses(totalMiles, Number(tolls), loadRoute(origin, destination, stops.map(s => s.destination)));
+    const _exp = calculateTotalExpenses(totalMiles, Number(tolls), loadRoute(origin, destination, stops.map(s => s.destination)),
+      { total: totalCharge, rate: baseIncome });
     const fuelCost = _exp.fuelCost;
     const operatingCost = _exp.maintenanceCost + _exp.foodCost + _exp.fixedCosts;
     const totalExpenses = _exp.total;
@@ -2717,6 +2777,7 @@ async function saveLoad(existingLoadId = null) {
       date: loadDate || getTodayDateString(), //  aseguramos siempre fecha
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
       status: 'completed',
+      ...(_exp.commissionTotal > 0 ? { dispatchCost: _exp.dispatchCost, factoringCost: _exp.factoringCost, commissionTotal: _exp.commissionTotal } : {}),
       cpmUsed: Number(_cpmInfo.cpm.toFixed(4)),
       cpmSource: _cpmInfo.source
 
