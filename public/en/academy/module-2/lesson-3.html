@@ -75,89 +75,62 @@
         <h2 class="al-h2"><span class="al-num">01</span>How the app decides</h2>
         <p>The panel checks the load in this order. The first rule that applies gives the verdict:</p>
         <table class="al-table">
-            <tr><td><span class="al-red"><strong>REJECT</strong></span><span class="al-sub">RPM is below your cost per mile, or net profit is negative. You lose money.</span></td></tr>
-            <tr><td><span class="al-amber"><strong>EVALUATE</strong></span><span class="al-sub">A short load (150 miles or less) that leaves under $150, or profit per day under $100. Even if the RPM looks good.</span></td></tr>
-            <tr><td><span class="al-green"><strong>ACCEPT</strong></span><span class="al-sub">RPM reaches your threshold: cost ÷ (1 − target margin), or your minimum RPM from Settings if that is higher.</span></td></tr>
-            <tr><td><span class="al-amber"><strong>EVALUATE</strong></span><span class="al-sub">Everything else: it covers your cost but does not reach your target.</span></td></tr>
+            <tr><td><span class="al-red"><strong>REJECT</strong></span><span class="al-sub">The pay doesn't reach what the load costs you (the Break-even), or net profit is negative. You lose money.</span></td></tr>
+            <tr><td><span class="al-amber"><strong>EVALUATE</strong></span><span class="al-sub">A short load (150 miles or less) that leaves less than $150, or profit per day below $100. Even if the RPM looks good.</span></td></tr>
+            <tr><td><span class="al-green"><strong>ACCEPT</strong></span><span class="al-sub">The pay reaches your Target: what the load costs you + your daily goal × the days it takes (or your minimum RPM in Settings, if that's higher).</span></td></tr>
+            <tr><td><span class="al-amber"><strong>EVALUATE</strong></span><span class="al-sub">Everything else: it covers your cost, but doesn't reach your target.</span></td></tr>
         </table>
         <div class="al-callout">
-            <div class="al-callout-label">In the example account</div>
-            <p>Cost of $0.55 and a 20% margin: the ACCEPT threshold is $0.55 ÷ 0.80 = <strong>$0.69 per mile</strong>. Below $0.55 is REJECT. In between, EVALUATE.</p>
+            <div class="al-callout-label">Load days</div>
+            <p>The app works out the hours of every load (driving at about 60 miles per hour, 30 minutes every 300 miles and about 2 hours of loading and unloading) and counts 10 hours per day, with a minimum of half a day. If you know they'll make you wait, change it in <strong>Load days</strong>. If you don't have fixed costs in Settings, the target comes from your margin %: cost ÷ (1 − margin).</p>
         </div>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">02</span>Three rates for the same route</h2>
-        <p>Detroit → Atlanta: 722 loaded miles and 30 empty, 752 in total.</p>
-
-        <figure class="al-shot">
-            <div class="al-shot-frame">
-                <div class="al-shot-bar">Panel · $1,000</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-acepta-movil-en.png" width="652" height="840"><img src="/academy/img/app/panel-acepta-en.png" alt="Panel with ACCEPT verdict, RPM 1.33 and 586 dollars net profit." loading="lazy" width="1320" height="621"></picture>
-            </div>
-            <figcaption><b>$1,000 → ACCEPT.</b> RPM $1.33, well above $0.69. Net profit $586.40, about $293 per day.</figcaption>
-        </figure>
-        <figure class="al-shot">
-            <div class="al-shot-frame">
-                <div class="al-shot-bar">Panel · $480</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-evalua-movil-en.png" width="652" height="840"><img src="/academy/img/app/panel-evalua-en.png" alt="Panel with EVALUATE verdict, RPM 0.64 and 66 dollars net profit." loading="lazy" width="1320" height="621"></picture>
-            </div>
-            <figcaption><b>$480 → EVALUATE.</b> RPM $0.64: it covers the cost but does not reach $0.69. Only $66.40 profit, about $33 per day.</figcaption>
-        </figure>
-        <figure class="al-shot">
-            <div class="al-shot-frame">
-                <div class="al-shot-bar">Panel · $380</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-rechaza-movil-en.png" width="652" height="840"><img src="/academy/img/app/panel-rechaza-en.png" alt="Panel with REJECT verdict, RPM 0.51 and negative net profit." loading="lazy" width="1320" height="621"></picture>
-            </div>
-            <figcaption><b>$380 → REJECT.</b> RPM $0.51, below the $0.55 cost. You lose $33.60.</figcaption>
-        </figure>
+        <p>Detroit → Atlanta: 722 loaded miles and 30 empty, 752 in total. About 15.5 hours of work: <strong>1.55 days</strong>. With the module 1 example, the load costs you <strong>$284</strong> (752 × $0.246 + 1.55 days × $64) and your target is <strong>$672</strong> ($284 + 1.55 × $250).</p>
+        <table class="al-table">
+            <tr><td><span class="al-green"><strong>$1,000 → ACCEPT</strong></span><span class="al-sub">RPM $1.33. It clears your $672 target. Net profit $716: about $46 per hour.</span></td></tr>
+            <tr><td><span class="al-amber"><strong>$480 → EVALUATE</strong></span><span class="al-sub">RPM $0.64. It covers what it costs you ($284), but doesn't reach $672. Profit of $196.</span></td></tr>
+            <tr><td><span class="al-red"><strong>$250 → REJECT</strong></span><span class="al-sub">RPM $0.33, below what the load costs you. You lose $34.</span></td></tr>
+        </table>
+        <p>In the app, the panel shows the verdict with its color, the net profit and what the load leaves you per hour.</p>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">03</span>When a high RPM is not enough</h2>
-        <p>Fort Worth → Dallas, 33 miles for $120. The RPM is <strong>$3.64</strong>, but the panel says <strong>EVALUATE</strong>: it is a short load that leaves $101.85, less than the $150 the app asks for on a load of 150 miles or less.</p>
-
-        <figure class="al-shot">
-            <div class="al-shot-frame">
-                <div class="al-shot-bar">Panel · short load</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-corta-movil-en.png" width="652" height="840"><img src="/academy/img/app/panel-corta-en.png" alt="Panel with EVALUATE verdict for a 33-mile load with a 3.64 RPM." loading="lazy" width="1320" height="621"></picture>
-            </div>
-            <figcaption><b>High RPM, small profit.</b> A short load can take half your day and leave you little. That is why the app asks you to review it.</figcaption>
-        </figure>
+        <p>Fort Worth → Dallas, 33 miles for $120. The RPM is <strong>$3.64</strong>, but the panel says <strong>EVALUATE</strong>: it's a short load that takes half a day (about $40 in cost) and leaves about $80, less than the $150 the app asks for on a load of 150 miles or less.</p>
+        <div class="al-callout">
+            <div class="al-callout-label">High RPM, small profit</div>
+            <p>A short load can take half your day and leave you little. That's why the app asks you to review it.</p>
+        </div>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">04</span>If it says EVALUATE: negotiate with the suggested price</h2>
-        <p>When the load does not reach ACCEPT, the <strong>Suggested price</strong> block gives you three numbers for that same route:</p>
+        <p>When the load doesn't reach ACCEPT, the <strong>Suggested price</strong> block gives you three numbers for that same route. For the $480 offer to Atlanta:</p>
         <table class="al-table">
-            <tr><td>Break-even<span class="al-sub">Your cost × total miles + the load tolls. Below this you lose</span></td><td class="al-num-cell">$414</td></tr>
-            <tr><td>Target<span class="al-sub">What you need for your margin</span></td><td class="al-num-cell">$517</td></tr>
-            <tr class="al-total"><td>Counter-offer<span class="al-sub">Target + 8%: leaves room for the broker to come down</span></td><td class="al-num-cell">$559</td></tr>
+            <tr><td>Break-even<span class="al-sub">What the load costs you: miles × cost + fixed costs for the days it takes + tolls. Below this you lose</span></td><td class="al-num-cell">$284</td></tr>
+            <tr><td>Target<span class="al-sub">Break-even + your daily goal × the load days</span></td><td class="al-num-cell">$672</td></tr>
+            <tr class="al-total"><td>Counter-offer<span class="al-sub">Target + 8%: leaves room for the broker to come down</span></td><td class="al-num-cell">$725</td></tr>
         </table>
-
-        <figure class="al-shot">
-            <div class="al-shot-frame">
-                <div class="al-shot-bar">Panel · Suggested price</div>
-                <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-contraoferta-movil-en.png" width="652" height="286"><img src="/academy/img/app/panel-contraoferta-en.png" alt="Suggested price block with break-even 414, target 517 and counter-offer 559 dollars." loading="lazy" width="1320" height="194"></picture>
-            </div>
-            <figcaption><b>$480 offer:</b> ask for $559, accept from $517, and do not go below $414.</figcaption>
-        </figure>
+        <p><strong>$480 offer:</strong> ask for $725, accept from $672, and do not go below $284.</p>
         <div class="al-callout">
             <div class="al-callout-label">Expensive tolls</div>
-            <p>If the load crosses an expensive bridge or toll road, enter it in <strong>Tolls</strong>. The suggested price adds it at cost, so you charge it when negotiating instead of paying it out of your profit.</p>
+            <p>If the load crosses an expensive bridge or toll, enter it in <strong>Tolls</strong>. The suggested price adds it at cost, so you charge for it when you negotiate and it doesn't come out of your profit.</p>
         </div>
         <h3 class="al-h3">What to say</h3>
         <div class="al-callout">
             <div class="al-callout-label">With empty miles</div>
-            <p>"The load works for me, but I have 30 empty miles to the pickup and it is 752 miles in total. To make it work I need $559. Can you do better?"</p>
+            <p>"The load works for me, but I have 30 empty miles to the pickup and it is 752 miles in total, almost two days of work. To make it work I need $725. Can you do better?"</p>
         </div>        <div class="al-callout">
             <div class="al-callout-label">Into a bad zone</div>
-            <p>"After delivery I have to drive empty to find the next load. With those miles, my number is $559."</p>
+            <p>"After delivery I have to drive empty to find the next load. With those miles, my number is $725."</p>
         </div>        <div class="al-callout">
             <div class="al-callout-label">With extra stops</div>
-            <p>"It has two stops and that adds hours. I can do it for $559."</p>
+            <p>"It has two stops and that adds hours. I can do it for $725."</p>
         </div>
-        <p>Always back it up with a concrete fact: miles, stops or zone. "I want more" convinces nobody.</p>
+        <p>Always back it up with a concrete fact: miles, stops, days or zone. "I want more" convinces nobody.</p>
     </section>
 
     <section class="al-section">
@@ -172,8 +145,8 @@
     <section class="al-summary">
         <h2>In summary</h2>
         <ul>
-            <li>REJECT: RPM below your cost or negative profit.</li>
-            <li>ACCEPT: RPM at your threshold, cost ÷ (1 − margin) or your minimum RPM.</li>
+            <li>REJECT: the pay doesn't cover what the load costs you.</li>
+            <li>ACCEPT: the pay reaches your target, break-even + daily goal × days (or your minimum RPM).</li>
             <li>EVALUATE: in between, or a short load / low profit per day.</li>
             <li>Negotiate with Counter-offer, accept from Target, never below Break-even.</li>
         </ul>
@@ -187,7 +160,7 @@
             <a href="lesson-2.html" class="al-btn al-btn-ghost">← Previous lesson</a>
             <a href="lesson-4.html" class="al-btn al-btn-primary">Next: common mistakes →</a>
         </nav>
-        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academy v1.1.0</p>
+        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academy v1.2.0</p>
     </footer>
 </article>
 
@@ -207,17 +180,17 @@
     ];
     const QUIZ_QUESTIONS = [
   {
-    "question": "Your cost is $0.55 per mile and your target margin 20%. From what RPM does it say ACCEPT?",
+    "question": "The load costs you $284, takes 1.55 days and your goal is $250 per day. From what pay does it say ACCEPT?",
     "options": [
-      "$0.55",
-      "$0.66",
-      "$0.69",
-      "$0.75"
+      "$284",
+      "$534",
+      "$672",
+      "$725"
     ],
     "correctIndex": 2
   },
   {
-    "question": "A 33-mile load with a $3.64 RPM leaves $101.85. What does the panel say?",
+    "question": "A 33-mile load with a $3.64 RPM leaves about $80. What does the panel say?",
     "options": [
       "ACCEPT, because of the high RPM",
       "EVALUATE, because it is short and leaves less than $150",
@@ -227,12 +200,12 @@
     "correctIndex": 1
   },
   {
-    "question": "Break-even $414, Target $517, Counter-offer $559. What do you ask for first?",
+    "question": "Break-even $284, Target $672, Counter-offer $725. What do you ask for first?",
     "options": [
-      "$414",
+      "$284",
       "$480",
-      "$517",
-      "$559"
+      "$672",
+      "$725"
     ],
     "correctIndex": 3
   },
@@ -240,7 +213,7 @@
     "question": "What is a good way to ask for more?",
     "options": [
       "\"I want more money\"",
-      "\"It is 752 miles with 30 empty; to make it work I need $559\"",
+      "\"It is 752 miles with 30 empty; to make it work I need $725\"",
       "Not answering",
       "Accept and complain later"
     ],
