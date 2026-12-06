@@ -33,4 +33,5 @@ Si la versión de `version.json` es más nueva que la cargada, la app muestra el
 - **1.0.0** — Inicio de la numeración.
 
 ### Academia
+- **1.1.0** — Módulo 1 y «Empieza aquí» con el método de la app: costos fijos por día, hotel y comida fuera del costo de la carga, objetivo = break-even + meta por día × días, ganancia por hora. Calculadoras y quizzes actualizados (ES y EN).
 - **1.0.0** — Inicio de la numeración. Se quita la capa oscura que oscurecía el menú (y el botón «Ir a la app») en la página principal de la Academia.

@@ -88,10 +88,11 @@
         <h2 class="al-h2"><span class="al-num">02</span>Case: the load that "paid well"</h2>
         <p><strong>Dallas → Chicago</strong> for <strong>$1,200</strong>: 927 loaded miles, 50 empty to the pickup and 100 to reposition. Quick look: $1,200 ÷ 927 = <strong>$1.29 per mile</strong>. Looks good.</p>
         <table class="al-table">
-            <caption>Real profit ($0.534 cost per mile)</caption>
+            <caption>Real profit (with the lesson 2 costs)</caption>
             <tr><td>Pay</td><td class="al-num-cell">$1,200</td></tr>
-            <tr><td>Costs: 1,077 miles × $0.534</td><td class="al-num-cell">−$575</td></tr>
-            <tr class="al-total"><td>Real profit</td><td class="al-num-cell">$625</td></tr>
+            <tr><td>Miles: 1,077 × $0.246</td><td class="al-num-cell">−$265</td></tr>
+            <tr><td>Fixed costs: 23 h ≈ 2.3 days × $64</td><td class="al-num-cell">−$146</td></tr>
+            <tr class="al-total"><td>Real profit</td><td class="al-num-cell">$789</td></tr>
         </table>
         <table class="al-table">
             <caption>Time it takes</caption>
@@ -104,37 +105,37 @@
             <tr class="al-total"><td>Total</td><td class="al-num-cell">23 h</td></tr>
         </table>
         <div class="al-stat">
-            <div class="al-stat-value">$27.17</div>
-            <div class="al-stat-label">per hour ($625 ÷ 23 hours)</div>
+            <div class="al-stat-value">$34.29</div>
+            <div class="al-stat-label">per hour ($789 ÷ 23 hours)</div>
         </div>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">03</span>The other option</h2>
-        <p><strong>Dallas → Houston</strong> for <strong>$400</strong>: 239 loaded miles and 30 empty. Costs: 269 × $0.534 = $144. Real profit: <strong>$256</strong> in 6.5 hours (0.5 empty, 1 loading, 4 driving, 1 unloading).</p>
+        <p><strong>Dallas → Houston</strong> for <strong>$400</strong>: 239 loaded miles and 30 empty. Costs: 269 × $0.246 = $66 in miles, plus about $41 in fixed costs (6.5 hours ≈ 0.65 days). Real profit: <strong>$292</strong> in 6.5 hours (0.5 empty, 1 loading, 4 driving, 1 unloading).</p>
         <div class="al-compare">
             <table class="al-table">
                 <caption>A · Dallas → Chicago</caption>
-                <tr><td>Real profit</td><td class="al-num-cell">$625</td></tr>
+                <tr><td>Real profit</td><td class="al-num-cell">$789</td></tr>
                 <tr><td>Time</td><td class="al-num-cell">23 h</td></tr>
-                <tr class="al-total"><td>Per hour</td><td class="al-num-cell">$27.17</td></tr>
+                <tr class="al-total"><td>Per hour</td><td class="al-num-cell">$34.29</td></tr>
             </table>
             <table class="al-table">
                 <caption>B · Dallas → Houston, twice</caption>
-                <tr><td>Real profit</td><td class="al-num-cell">$512</td></tr>
+                <tr><td>Real profit</td><td class="al-num-cell">$585</td></tr>
                 <tr><td>Time</td><td class="al-num-cell">13 h</td></tr>
-                <tr class="al-total"><td>Per hour</td><td class="al-num-cell">$39.38</td></tr>
+                <tr class="al-total"><td>Per hour</td><td class="al-num-cell">$45.00</td></tr>
             </table>
         </div>
-        <p>Doing B twice you make a bit less ($512 vs $625) <strong>in 10 fewer hours</strong>, which you can use to rest or for another load.</p>
+        <p>Doing B twice you make less ($585 vs $789), but <strong>in 10 fewer hours</strong>, which you can use to rest or for another load. Per hour, B pays quite a bit more.</p>
     </section>
 
     <section class="al-section">
         <h2 class="al-h2"><span class="al-num">04</span>Profit per day and your minimum</h2>
-        <p>For a van, the app counts <strong>10 driving hours per day</strong>. With that it estimates your profit per day and warns you with <strong>"Low daily profit"</strong> when a load leaves less than <strong>$100 per day</strong>.</p>
+        <p>The app works out the hours of every load (driving, stops and about 2 hours of loading and unloading) and counts <strong>10 hours per day</strong>. With that it tells you what the load leaves you <strong>per hour</strong> and per day, and warns you with <strong>"Low daily profit"</strong> when a load leaves less than <strong>$100 per day</strong>.</p>
         <div class="al-callout">
-            <div class="al-callout-label">Set your own minimum</div>
-            <p>Think about what you need to make each month. If you want $4,000 clear working 22 days, you need about <strong>$182 per day</strong>. Compare every load with that number.</p>
+            <div class="al-callout-label">Set your daily goal</div>
+            <p>Think about what you need to make each month. If you want about $4,500 clear working about 18 days, you need <strong>$250 per day</strong>. That number is your <strong>daily goal</strong>: enter it in Settings → Goals and the app uses it on every load.</p>
         </div>
     </section>
 
@@ -144,7 +145,8 @@
             <div class="al-calc-grid">
                 <div class="al-field"><label for="gPago">Total pay ($)</label><input id="gPago" type="number" inputmode="decimal" step="any" value="1200"></div>
                 <div class="al-field"><label for="gMillas">Total miles (with empty and repositioning)</label><input id="gMillas" type="number" inputmode="decimal" step="any" value="1077"></div>
-                <div class="al-field"><label for="gCost">Your real cost per mile ($)</label><input id="gCost" type="number" inputmode="decimal" step="0.001" value="0.534"></div>
+                <div class="al-field"><label for="gCost">Your cost per mile: fuel and wear ($)</label><input id="gCost" type="number" inputmode="decimal" step="0.001" value="0.246"></div>
+                <div class="al-field"><label for="gFijos">Monthly fixed costs ($)</label><input id="gFijos" type="number" inputmode="decimal" step="any" value="1910"></div>
                 <div class="al-field"><label for="gHoras">Total hours (driving, loading, waiting…)</label><input id="gHoras" type="number" inputmode="decimal" step="0.5" value="23"></div>
             </div>
             <div class="al-calc-out">
@@ -174,7 +176,7 @@
                 <div class="al-shot-bar">Calculator · Result</div>
                 <picture><source media="(max-width: 640px)" srcset="/academy/img/app/panel-ganancia-dia-movil-en.png" width="652" height="840"><img src="/academy/img/app/panel-ganancia-dia-en.png" alt="Result panel with net profit, profit per mile, margin and approximate profit per day." loading="lazy" width="1320" height="621"></picture>
             </div>
-            <figcaption><b>Below net profit</b> the app shows profit per mile, margin and approximate profit per day. If a load leaves less than $100 per day, you will see it under "Keep in mind".</figcaption>
+            <figcaption><b>Below net profit</b> the app shows profit per mile, what the load leaves you per hour and approximate profit per day. If a load leaves less than $100 per day, you will see it under "Keep in mind".</figcaption>
         </figure>
     </section>
 
@@ -183,7 +185,7 @@
         <ul>
             <li>Gross profit misleads; real profit subtracts all your costs.</li>
             <li>Profit per hour or per day tells you whether the load is worth your time.</li>
-            <li>Set your minimum per day and compare every load with it.</li>
+            <li>Set your daily goal in Settings and compare every load with it.</li>
         </ul>
     </section>
 
@@ -195,7 +197,7 @@
             <a href="lesson-3.html" class="al-btn al-btn-ghost">← Previous lesson</a>
             <a href="lesson-5.html" class="al-btn al-btn-primary">Next: paid load is not a profitable load →</a>
         </nav>
-        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academy v1.0.0</p>
+        <p class="al-version" data-academy-version style="margin:14px 0 0;text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;opacity:.5">Academy v1.1.0</p>
     </footer>
 </article>
 
@@ -224,12 +226,12 @@
     "correctIndex": 2
   },
   {
-    "question": "Dallas → Chicago leaves $625 in real profit over 23 hours. How much is that per hour?",
+    "question": "Dallas → Chicago leaves $789 in real profit over 23 hours. How much is that per hour?",
     "options": [
-      "$62.50",
-      "$27.17",
-      "$15.50",
-      "$39.38"
+      "$78.90",
+      "$34.29",
+      "$23.00",
+      "$45.00"
     ],
     "correctIndex": 1
   },
@@ -244,21 +246,23 @@
     "correctIndex": 0
   },
   {
-    "question": "You want $4,000 clear per month working 22 days. What daily minimum do you need?",
+    "question": "You want about $4,500 clear per month working about 18 days. What daily goal do you need?",
     "options": [
       "About $100",
       "About $182",
       "About $250",
       "About $400"
     ],
-    "correctIndex": 1
+    "correctIndex": 2
   }
 ];
 
     (function () {
         const v = (id) => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
         function calc() {
-            const real = v('gPago') - v('gMillas') * v('gCost'), h = v('gHoras');
+            // Fixed costs per day (monthly / 30) for the days the load takes (hours / 10)
+            const h = v('gHoras');
+            const real = v('gPago') - v('gMillas') * v('gCost') - v('gFijos') / 30 * (h / 10);
             document.getElementById('oReal').textContent = (real < 0 ? '−$' : '$') + Math.abs(real).toFixed(0);
             document.getElementById('oHora').textContent = h > 0 ? '$' + (real / h).toFixed(2) : '—';
             document.getElementById('oDia').textContent = h > 0 ? '$' + (real / h * 10).toFixed(0) : '—';
